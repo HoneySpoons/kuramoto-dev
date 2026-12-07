@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>kuramoto.dev</title>
 <meta name="description" content="A small interactive study of emergence, oscillation, and coupled systems.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -12,60 +12,89 @@
 <script>
 (function () {
   try {
+    document.documentElement.classList.add('js');
     var params = new URLSearchParams(window.location.search);
     var force = params.has('intro') || params.has('replay');
-    var skip = params.has('skip');
+    var skip = params.has('skip') || params.get('view') === 'list';
     if (!skip && (force || sessionStorage.getItem('kuramoto_entered') !== '1')) {
       document.documentElement.classList.add('intro-active');
     }
+    if (params.get('view') === 'list') {
+      document.documentElement.classList.add('view-list');
+    }
   } catch (e) {
-    document.documentElement.classList.add('intro-active');
+    document.documentElement.classList.add('js', 'intro-active');
   }
 })();
 </script>
 <style>
+  @font-face {
+    font-family: 'iA Writer Duo';
+    src: url('/fonts/iAWriterDuoS-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'iA Writer Quattro';
+    src: url('/fonts/iAWriterQuattroS-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'iA Writer Quattro';
+    src: url('/fonts/iAWriterQuattroS-Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'iA Writer Mono';
+    src: url('/fonts/iAWriterMonoS-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
   :root {
     --bg: #0a0a0f;
-    --bg-card: #131320;
-    --bg-card-hover: #1a1a2a;
+    --bg-panel: #0f0f1a;
+    --bg-panel-hover: #151525;
     --text: #e8e6dd;
-    --text-muted: #7a7a85;
-    --border: #2a2a3a;
-    --accent-1: #6c5ce7;
-    --accent-2: #00b8d4;
-    --accent-3: #ff6b9d;
-    --accent-4: #ffa94d;
-    --accent-5: #2dd4bf;
-    --accent-6: #e0a64b;
-    --accent-7: #9b8cf0;
-    --accent-8: #ffca28;
-    --accent-9: #ff8a80;
-    --accent-10: #3a9fd1;
+    --text-muted: #7c7c8c;
+    --border: #232336;
+    --cyan: #4fc3f7;
+    --active: #ff8a80;
+    --font-display: 'iA Writer Duo', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    --font-body: 'iA Writer Quattro', 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'iA Writer Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { height: 100%; background: var(--bg); }
-  body {
-    min-height: 100%;
+  html, body {
+    height: 100%;
     background: var(--bg);
     color: var(--text);
-    font-family: 'Inter', 'Helvetica Neue', system-ui, -apple-system, sans-serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 2rem 1.5rem;
+    font-family: var(--font-body);
     line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  html.js:not(.view-list) body {
+    overflow: hidden;
   }
   html.intro-active body {
     overflow: hidden;
   }
 
-  /* ── Opening lineage stage ─────────────────────────────────────────── */
+  /* ═══════════════════════════════════════════════════════════════════
+     OPENING LINEAGE STAGE (D2 Observatory + Corner-Bracket Reticle)
+     ═══════════════════════════════════════════════════════════════════ */
   #intro {
     display: none;
     position: fixed;
     inset: 0;
-    z-index: 50;
+    z-index: 60;
     background: var(--bg);
     cursor: pointer;
     user-select: none;
@@ -75,9 +104,7 @@
     transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
                 transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  html.intro-active #intro {
-    display: block;
-  }
+  html.intro-active #intro { display: block; }
   #intro.is-leaving {
     opacity: 0;
     transform: scale(1.018);
@@ -99,238 +126,571 @@
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: clamp(1.5rem, 6vh, 3.75rem) 1.5rem clamp(1.5rem, 5.5vh, 3.25rem);
+    padding: clamp(1.5rem, 6vh, 3.6rem) 1.5rem clamp(1.75rem, 5.8vh, 3.25rem);
     pointer-events: none;
   }
   .intro-top {
     text-align: center;
     opacity: 0;
     transform: translateY(-6px);
-    transition: opacity 0.75s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .intro-top.is-visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  .intro-top.is-visible { opacity: 1; transform: translateY(0); }
   .intro-title {
-    font-weight: 300;
-    font-size: clamp(1.75rem, 4vw, 2.45rem);
-    letter-spacing: -0.025em;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.75rem, 4vw, 2.35rem);
+    letter-spacing: -0.02em;
     color: var(--text);
-    margin-bottom: 0.35rem;
+    margin-bottom: 0.45rem;
   }
   .intro-epigraph {
+    font-family: var(--font-mono);
     color: var(--text-muted);
-    font-size: clamp(0.8rem, 1.8vw, 0.94rem);
-    font-weight: 300;
-    letter-spacing: 0.03em;
+    font-size: clamp(0.66rem, 1.4vw, 0.76rem);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
   }
   .intro-bottom {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.95rem;
+    gap: 1.05rem;
     text-align: center;
-    max-width: 560px;
+    max-width: 580px;
     width: 100%;
   }
   .intro-caption {
     min-height: 1.35rem;
-    font-size: clamp(0.76rem, 1.6vw, 0.86rem);
+    font-size: clamp(0.76rem, 1.55vw, 0.84rem);
     color: var(--text-muted);
-    letter-spacing: 0.015em;
+    letter-spacing: 0.01em;
     opacity: 0;
-    transition: opacity 0.55s ease, color 0.25s ease;
+    transition: opacity 0.6s ease;
   }
-  .intro-caption.is-visible {
-    opacity: 1;
-  }
+  .intro-caption.is-visible { opacity: 1; }
   .intro-caption .cap-num {
-    font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-    font-size: 0.78em;
-    margin-right: 0.45rem;
-    opacity: 0.9;
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    margin-right: 0.5rem;
   }
   .intro-caption .cap-title {
     color: var(--text);
-    font-weight: 500;
+    font-weight: 700;
   }
+
+  /* D2 Corner-Bracketed Reticle Enter Button */
   .intro-enter {
     pointer-events: auto;
+    position: relative;
     appearance: none;
-    background: rgba(19, 19, 32, 0.72);
-    border: 1px solid rgba(232, 230, 221, 0.2);
-    border-radius: 999px;
+    background: rgba(14, 14, 24, 0.78);
+    border: 1px solid rgba(232, 230, 221, 0.16);
+    border-radius: 0;
     color: var(--text);
-    font: inherit;
-    font-size: 0.8rem;
-    font-weight: 400;
-    letter-spacing: 0.16em;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
-    padding: 0.72rem 1.55rem;
+    padding: 0.8rem 1.85rem;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 0.65rem;
+    gap: 0.75rem;
     opacity: 0;
     transform: translateY(8px);
-    transition: opacity 0.7s ease,
-                transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transition: opacity 0.75s ease,
+                transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
                 border-color 0.2s ease,
                 background 0.2s ease;
   }
-  .intro-enter.is-visible {
-    opacity: 1;
-    transform: translateY(0);
+  .intro-enter.is-visible { opacity: 1; transform: translateY(0); }
+  .intro-enter i.bk {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-color: var(--cyan);
+    border-style: solid;
+    opacity: 0.82;
+    transition: transform 0.22s ease, opacity 0.22s ease;
+  }
+  .intro-enter .tl { top: -1px; left: -1px; border-width: 1.5px 0 0 1.5px; }
+  .intro-enter .tr { top: -1px; right: -1px; border-width: 1.5px 1.5px 0 0; }
+  .intro-enter .bl { bottom: -1px; left: -1px; border-width: 0 0 1.5px 1.5px; }
+  .intro-enter .br { bottom: -1px; right: -1px; border-width: 0 1.5px 1.5px 0; }
+  .intro-enter .ret-arrow {
+    color: var(--cyan);
+    font-size: 0.88rem;
+    letter-spacing: 0;
   }
   .intro-enter:hover,
   .intro-enter:focus-visible {
-    background: rgba(26, 26, 42, 0.92);
-    border-color: rgba(79, 195, 247, 0.65);
+    background: rgba(20, 22, 36, 0.94);
+    border-color: rgba(79, 195, 247, 0.45);
     outline: none;
   }
-  .intro-enter-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #4fc3f7;
-    box-shadow: 0 0 8px rgba(79, 195, 247, 0.7);
-    animation: introPulse 2.4s ease-in-out infinite;
-  }
-  @keyframes introPulse {
-    0%, 100% { opacity: 0.45; transform: scale(0.88); }
-    50% { opacity: 1; transform: scale(1.18); }
-  }
+  .intro-enter:hover .tl, .intro-enter:focus-visible .tl { transform: translate(-2px, -2px); opacity: 1; }
+  .intro-enter:hover .tr, .intro-enter:focus-visible .tr { transform: translate(2px, -2px); opacity: 1; }
+  .intro-enter:hover .bl, .intro-enter:focus-visible .bl { transform: translate(-2px, 2px); opacity: 1; }
+  .intro-enter:hover .br, .intro-enter:focus-visible .br { transform: translate(2px, 2px); opacity: 1; }
+
   .intro-meter {
     position: fixed;
     left: clamp(1rem, 3vw, 1.75rem);
-    bottom: clamp(0.9rem, 2.6vh, 1.5rem);
+    bottom: clamp(0.9rem, 2.5vh, 1.4rem);
     z-index: 3;
-    font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-    font-size: 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
     letter-spacing: 0.06em;
-    color: rgba(122, 122, 133, 0.65);
+    color: rgba(124, 124, 140, 0.65);
     pointer-events: none;
   }
   .intro-skip-hint {
     position: fixed;
     right: clamp(1rem, 3vw, 1.75rem);
-    bottom: clamp(0.9rem, 2.6vh, 1.5rem);
+    bottom: clamp(0.9rem, 2.5vh, 1.4rem);
     z-index: 3;
-    font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-    font-size: 0.68rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
     letter-spacing: 0.08em;
-    color: rgba(122, 122, 133, 0.45);
+    color: rgba(124, 124, 140, 0.48);
     pointer-events: none;
     transition: opacity 0.4s ease;
   }
-  .intro-skip-hint.is-hidden {
-    opacity: 0;
-  }
+  .intro-skip-hint.is-hidden { opacity: 0; }
 
-  /* ── Index container ───────────────────────────────────────────────── */
-  .container {
-    width: 100%;
-    max-width: 640px;
+  /* ═══════════════════════════════════════════════════════════════════
+     D2 TORUS+ ASTROLABE SELECTOR STAGE
+     ═══════════════════════════════════════════════════════════════════ */
+  #torus-view {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: var(--bg);
+    overflow: hidden;
     transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  html.intro-active .container {
+  html.js:not(.view-list) #torus-view { display: block; }
+  html.intro-active #torus-view {
     opacity: 0;
-    transform: translateY(10px);
+    transform: scale(0.985);
     pointer-events: none;
   }
-  html.intro-entering .container {
+  html.intro-entering #torus-view {
     opacity: 1;
-    transform: translateY(0);
+    transform: scale(1);
     pointer-events: auto;
   }
-  header {
-    margin-bottom: 2.5rem;
-    text-align: center;
-  }
-  h1 {
-    font-weight: 300;
-    font-size: 2.25rem;
-    letter-spacing: -0.02em;
-    margin-bottom: 0.5rem;
-  }
-  .tagline {
-    color: var(--text-muted);
-    font-size: 0.95rem;
-    font-weight: 300;
-  }
-  .cards {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.875rem;
-  }
-  .card {
-    display: block;
-    padding: 1.25rem 1.5rem;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    text-decoration: none;
-    color: var(--text);
-    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-    position: relative;
-  }
-  .card:hover {
-    background: var(--bg-card-hover);
-    transform: translateY(-1px);
-  }
-  .card[data-accent="1"]:hover { border-color: var(--accent-1); }
-  .card[data-accent="2"]:hover { border-color: var(--accent-2); }
-  .card[data-accent="3"]:hover { border-color: var(--accent-3); }
-  .card[data-accent="4"]:hover { border-color: var(--accent-4); }
-  .card[data-accent="5"]:hover { border-color: var(--accent-5); }
-  .card[data-accent="6"]:hover { border-color: var(--accent-6); }
-  .card[data-accent="7"]:hover { border-color: var(--accent-7); }
-  .card[data-accent="8"]:hover { border-color: var(--accent-8); }
-  .card[data-accent="9"]:hover { border-color: var(--accent-9); }
-  .card[data-accent="10"]:hover { border-color: var(--accent-10); }
-  .card-title {
-    font-size: 1.15rem;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    margin-bottom: 0.2rem;
-  }
-  .card-subtitle {
-    color: var(--text-muted);
-    font-size: 0.875rem;
-  }
-  .card.coming-soon {
-    opacity: 0.45;
-    cursor: default;
-  }
-  .card.coming-soon:hover {
-    transform: none;
-    border-color: var(--border);
-    background: var(--bg-card);
-  }
-  .badge {
+  #torus-canvas {
     position: absolute;
-    top: 1.1rem;
-    right: 1.25rem;
-    font-size: 0.65rem;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: grab;
   }
-  footer {
-    margin-top: 3rem;
-    color: var(--text-muted);
-    font-size: 0.75rem;
-    text-align: center;
-    letter-spacing: 0.02em;
+  #torus-canvas.is-dragging { cursor: grabbing; }
+  #torus-canvas.is-hover-slice { cursor: pointer; }
+
+  .top-bar {
+    position: absolute;
+    top: max(18px, env(safe-area-inset-top, 18px));
+    left: clamp(18px, 3vw, 34px);
+    right: clamp(18px, 3vw, 34px);
+    z-index: 14;
     display: flex;
-    justify-content: center;
-    gap: 0.875rem;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    pointer-events: none;
+  }
+  .brand-wrap { pointer-events: auto; }
+  .brand-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.4vw, 1.65rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--text);
+  }
+  .brand-sub {
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-top: 5px;
+  }
+  .top-nav {
+    pointer-events: auto;
+    display: flex;
     align-items: center;
+    gap: 16px;
+    padding-top: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    letter-spacing: 0.08em;
+  }
+  .top-nav a,
+  .top-nav button {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    text-decoration: none;
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+    padding: 4px 0;
+    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .top-nav a:hover,
+  .top-nav button:hover,
+  .top-nav a:focus-visible,
+  .top-nav button:focus-visible {
+    color: var(--text);
+    outline: none;
+  }
+  .top-nav .view-toggle {
+    border: 1px solid var(--border);
+    background: rgba(15, 15, 26, 0.72);
+    color: #c2c2d2;
+    padding: 5px 11px;
+  }
+  .top-nav .view-toggle:hover,
+  .top-nav .view-toggle:focus-visible {
+    border-color: rgba(79, 195, 247, 0.55);
+    color: var(--text);
+    background: rgba(21, 21, 37, 0.9);
+  }
+
+  /* D2 Reticle Specimen Card */
+  .spec-card {
+    position: absolute;
+    left: 50%;
+    bottom: clamp(56px, 7.5vh, 72px);
+    transform: translateX(-50%);
+    width: min(650px, calc(100vw - 36px));
+    z-index: 14;
+    background: rgba(12, 12, 22, 0.90);
+    border: 1px solid color-mix(in srgb, var(--active) 36%, #232336);
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+    transition: border-color 0.25s ease;
+  }
+  .spec-card i.bk {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-color: var(--active);
+    border-style: solid;
+    transition: border-color 0.25s ease;
+    pointer-events: none;
+  }
+  .spec-card .tl { top: -1px; left: -1px; border-width: 1.5px 0 0 1.5px; }
+  .spec-card .tr { top: -1px; right: -1px; border-width: 1.5px 1.5px 0 0; }
+  .spec-card .bl { bottom: -1px; left: -1px; border-width: 0 0 1.5px 1.5px; }
+  .spec-card .br { bottom: -1px; right: -1px; border-width: 0 1.5px 1.5px 0; }
+
+  .spec-mobile-dots {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .spec-mobile-dots button {
+    appearance: none;
+    border: none;
+    padding: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    opacity: 0.42;
+    cursor: pointer;
+    transition: width 0.2s ease, opacity 0.2s ease, border-radius 0.2s ease;
+  }
+  .spec-mobile-dots button.is-active {
+    width: 20px;
+    border-radius: 3px;
+    opacity: 1;
+  }
+
+  .spec-body { min-width: 0; flex: 1; }
+  .spec-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--active);
+    margin-bottom: 5px;
+    transition: color 0.25s ease;
+  }
+  .spec-title {
+    font-size: clamp(1.15rem, 2.2vw, 1.35rem);
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+  .spec-sub {
+    font-size: 0.8rem;
+    color: #9292a4;
+    line-height: 1.45;
+  }
+  .spec-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .spec-swipe-hint {
+    display: none;
+    font-family: var(--font-mono);
+    font-size: 0.63rem;
+    letter-spacing: 0.08em;
+    color: #6b6b7e;
+  }
+  .spec-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    border: 1px solid color-mix(in srgb, var(--active) 60%, transparent);
+    background: color-mix(in srgb, var(--active) 10%, transparent);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 12px 18px;
+    white-space: nowrap;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  }
+  .spec-open .arr { color: var(--active); }
+  .spec-open:hover,
+  .spec-open:focus-visible {
+    background: color-mix(in srgb, var(--active) 20%, transparent);
+    border-color: var(--active);
+    color: #ffffff;
+    outline: none;
+  }
+
+  /* Bottom Scrubber (Desktop / Fold Unfolded) */
+  .scrubber {
+    position: absolute;
+    left: clamp(18px, 3vw, 34px);
+    right: clamp(18px, 3vw, 34px);
+    bottom: max(16px, env(safe-area-inset-bottom, 16px));
+    z-index: 14;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: #6b6b7e;
+    letter-spacing: 0.08em;
+  }
+  .scrub-nodes {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     flex-wrap: wrap;
   }
-  footer a,
-  footer button.footer-action {
+  .scrub-btn {
+    appearance: none;
+    background: none;
+    border: none;
+    color: #7c7c8e;
+    font: inherit;
+    letter-spacing: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    padding: 3px 2px;
+    opacity: 0.62;
+    transition: opacity 0.15s ease, color 0.15s ease;
+  }
+  .scrub-btn:hover,
+  .scrub-btn:focus-visible,
+  .scrub-btn.is-active {
+    opacity: 1;
+    color: var(--text);
+    outline: none;
+  }
+  .scrub-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .scrub-btn .scrub-name { display: none; }
+  .scrub-btn.is-active .scrub-name { display: inline; }
+  .scrub-hint { white-space: nowrap; }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     D2 OBSERVATORY INSTRUMENT MATRIX (List View & No-JS Fallback)
+     ═══════════════════════════════════════════════════════════════════ */
+  #list-view {
+    display: block;
+    min-height: 100%;
+    width: 100%;
+    padding: clamp(2rem, 6vh, 3.75rem) clamp(1.15rem, 3vw, 2rem) 3rem;
+  }
+  html.js:not(.view-list) #list-view { display: none; }
+  html.intro-active #list-view { opacity: 0; pointer-events: none; }
+
+  .mat-container {
+    width: 100%;
+    max-width: 920px;
+    margin: 0 auto;
+  }
+  .mat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--border);
+  }
+  .mat-header h1 {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3vw, 1.9rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .mat-header .tagline {
+    color: var(--text-muted);
+    font-size: 0.84rem;
+    margin-top: 5px;
+  }
+  .mat-header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .mat-telemetry {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    border: 1px solid var(--border);
+    padding: 6px 11px;
+    background: var(--bg-panel);
+  }
+  .mat-telemetry b { color: var(--cyan); font-weight: 400; }
+  .mat-torus-btn {
+    display: none;
+    appearance: none;
+    background: rgba(15, 15, 26, 0.85);
+    border: 1px solid rgba(79, 195, 247, 0.45);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  html.js .mat-torus-btn { display: inline-block; }
+  .mat-torus-btn:hover,
+  .mat-torus-btn:focus-visible {
+    background: rgba(79, 195, 247, 0.12);
+    border-color: var(--cyan);
+    outline: none;
+  }
+
+  .mat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .mat-card {
+    display: block;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-panel);
+    border: 1px solid #202032;
+    border-left: 2.5px solid var(--acc);
+    padding: 15px 18px;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  }
+  .mat-card:hover,
+  .mat-card:focus-visible {
+    background: var(--bg-panel-hover);
+    border-color: color-mix(in srgb, var(--acc) 55%, #202032);
+    border-left-color: var(--acc);
+    transform: translateY(-1px);
+    outline: none;
+  }
+  .mat-card.coming-soon {
+    opacity: 0.46;
+    border-left-style: dashed;
+    cursor: default;
+  }
+  .mat-card.coming-soon:hover {
+    transform: none;
+    background: var(--bg-panel);
+    border-color: #202032;
+    border-left-color: var(--acc);
+  }
+  .mat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: #727284;
+    margin-bottom: 6px;
+  }
+  .mat-num { color: var(--acc); }
+  .mat-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .mat-sub {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.42;
+  }
+
+  .mat-footer {
+    margin-top: 2.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #181826;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+  }
+  .mat-footer-links {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .mat-footer a,
+  .mat-footer button {
     color: var(--text-muted);
     text-decoration: none;
     background: none;
@@ -340,40 +700,58 @@
     letter-spacing: inherit;
     cursor: pointer;
     padding: 0;
-    transition: border-color 0.15s, color 0.15s;
+    transition: color 0.15s ease, border-color 0.15s ease;
   }
-  footer a:hover,
-  footer button.footer-action:hover,
-  footer button.footer-action:focus-visible {
+  .mat-footer a:hover,
+  .mat-footer button:hover {
     color: var(--text);
     border-color: var(--text-muted);
-    outline: none;
   }
-  footer .sep {
-    opacity: 0.5;
+  .mat-footer .sep { opacity: 0.45; }
+
+  /* ── Responsive Breakpoints ───────────────────────────────────────── */
+  @media (max-width: 820px) {
+    .scrub-hint { display: none; }
+    .scrubber { justify-content: center; }
   }
-  @media (max-width: 620px) {
-    .intro-chrome {
-      padding-bottom: clamp(3.25rem, 8.5vh, 4.25rem);
+  @media (max-width: 680px) {
+    .intro-chrome { padding-bottom: clamp(3.25rem, 8.5vh, 4.25rem); }
+    .brand-sub { display: none; }
+    .top-nav { gap: 11px; font-size: 0.65rem; }
+    .top-nav .hide-sm { display: none; }
+    .scrubber { display: none; }
+
+    .spec-card {
+      bottom: max(18px, env(safe-area-inset-bottom, 18px));
+      width: calc(100vw - 28px);
+      padding: 15px 18px 16px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
     }
+    .spec-mobile-dots { display: flex; }
+    .spec-actions {
+      border-top: 1px solid #1e1e30;
+      padding-top: 12px;
+      justify-content: space-between;
+    }
+    .spec-swipe-hint { display: inline; }
+    .spec-open { padding: 9px 14px; font-size: 0.66rem; }
+
+    .mat-grid { grid-template-columns: 1fr; }
   }
   @media (max-width: 480px) {
-    h1 { font-size: 1.875rem; }
-    .card { padding: 1rem 1.25rem; }
-    .intro-meter, .intro-skip-hint { font-size: 0.64rem; }
+    .intro-meter, .intro-skip-hint { font-size: 0.62rem; }
   }
   @media (prefers-reduced-motion: reduce) {
-    #intro, .intro-top, .intro-caption, .intro-enter, .container {
+    #intro, .intro-top, .intro-caption, .intro-enter, #torus-view {
       transition: none !important;
-    }
-    .intro-enter-dot {
-      animation: none !important;
-      opacity: 0.9;
     }
   }
 </style>
 </head>
 <body>
+  <!-- ═══ ACT I–III: OPENING KURAMOTO LINEAGE ═══ -->
   <div id="intro" role="dialog" aria-modal="true" aria-label="kuramoto.dev opening lineage">
     <canvas id="intro-canvas" aria-hidden="true"></canvas>
     <div class="intro-chrome">
@@ -384,8 +762,9 @@
       <div class="intro-bottom">
         <div class="intro-caption" id="intro-caption">nine coupled studies along one continuous thread</div>
         <button type="button" class="intro-enter" id="intro-enter">
-          <span class="intro-enter-dot" aria-hidden="true"></span>
-          <span>click to enter</span>
+          <i class="bk tl"></i><i class="bk tr"></i><i class="bk bl"></i><i class="bk br"></i>
+          <span>enter</span>
+          <span class="ret-arrow" aria-hidden="true">↵</span>
         </button>
       </div>
     </div>
@@ -393,107 +772,144 @@
     <div class="intro-skip-hint" id="intro-skip-hint" aria-hidden="true">click anywhere</div>
   </div>
 
-  <div class="container" id="main-container">
-    <header>
-      <h1>kuramoto.dev</h1>
-      <p class="tagline">a small study of emergence, oscillation, and coupled systems</p>
-    </header>
-    <div class="cards">
-      <a class="card" data-accent="9" href="lineage.html">
-        <div class="card-title">The Lineage</div>
-        <div class="card-subtitle">One number line, rebuilt eleven times — from pebbles to the tangent</div>
-      </a>
-      <a class="card" data-accent="2" href="the-limit.html">
-        <div class="card-title">The Limit</div>
-        <div class="card-subtitle">Riemann sums approaching the integral</div>
-      </a>
-      <a class="card" data-accent="1" href="chaos-theory.html">
-        <div class="card-title">Chaos Theory</div>
-        <div class="card-subtitle">Double pendulum — coupled nonlinear oscillators</div>
-      </a>
-      <a class="card" data-accent="3" href="self-similarity.html">
-        <div class="card-title">Shared Observation</div>
-        <div class="card-subtitle">Seed of Life — seven overlapping circles, coupled where they overlap</div>
-      </a>
-      <a class="card" data-accent="4" href="synchronization.html">
-        <div class="card-title">Synchronization</div>
-        <div class="card-subtitle">Kuramoto model — coupled phase oscillators</div>
-      </a>
-      <a class="card" data-accent="5" href="pnt.html">
-        <div class="card-title">Position · Navigation · Timing</div>
-        <div class="card-subtitle">Clock drift on the sphere — a Kuramoto 'standing truce'</div>
-      </a>
-      <a class="card" data-accent="7" href="torus.html">
-        <div class="card-title">The Torus</div>
-        <div class="card-subtitle">Two coupled angles on a donut — a winding flow to a locking state on the surface</div>
-      </a>
-      <a class="card" data-accent="8" href="josephson-junction.html">
-        <div class="card-title">One Josephson Junction</div>
-        <div class="card-subtitle">Two superconductors, one phase difference — the supercurrent, the washboard, and the I–V curve</div>
-      </a>
-      <a class="card" data-accent="10" href="riemann-hypothesis.html">
-        <div class="card-title">The Riemann Hypothesis</div>
-        <div class="card-subtitle">From the ground up — the question, and what was just proved</div>
-      </a>
-      <div class="card coming-soon" data-accent="6">
-        <span class="badge">soon</span>
-        <div class="card-title">Resonance</div>
-        <div class="card-subtitle">The hidden frequency — coupled oscillators pulling voices out of noise</div>
+  <!-- ═══ D2 INTERACTIVE 3D TORUS+ SELECTOR INDEX ═══ -->
+  <main id="torus-view" aria-label="kuramoto.dev interactive torus selector">
+    <canvas id="torus-canvas" aria-hidden="true"></canvas>
+
+    <div class="top-bar">
+      <div class="brand-wrap">
+        <div class="brand-title">kuramoto.dev</div>
+        <div class="brand-sub">one lineage · spin the torus, open any slice</div>
       </div>
+      <nav class="top-nav" aria-label="Site controls">
+        <a href="/about.html" class="hide-sm">about</a>
+        <a href="https://buymeacoffee.com/honeyspoons" class="hide-sm" target="_blank" rel="noopener noreferrer">support</a>
+        <button type="button" id="replay-torus">replay</button>
+        <button type="button" class="view-toggle" id="btn-list-view">list view</button>
+      </nav>
     </div>
-    <footer>
-      <span>kuramoto.dev</span>
-      <span class="sep">·</span>
-      <a href="/about.html">about</a>
-      <span class="sep">·</span>
-      <a href="https://buymeacoffee.com/honeyspoons" target="_blank" rel="noopener noreferrer">support</a>
-      <span class="sep">·</span>
-      <button type="button" class="footer-action" id="replay-intro">replay</button>
-    </footer>
+
+    <section class="spec-card" id="spec-card" aria-live="polite">
+      <i class="bk tl"></i><i class="bk tr"></i><i class="bk bl"></i><i class="bk br"></i>
+      <div class="spec-mobile-dots" id="spec-mobile-dots" aria-label="Select study slice"></div>
+      <div class="spec-body">
+        <div class="spec-kicker" id="spec-kicker">SLICE 01 / 09 · FOUNDATIONS</div>
+        <div class="spec-title" id="spec-title">The Lineage</div>
+        <div class="spec-sub" id="spec-sub">One number line, rebuilt eleven times — from pebbles to the tangent</div>
+      </div>
+      <div class="spec-actions">
+        <span class="spec-swipe-hint" aria-hidden="true">← swipe torus →</span>
+        <a class="spec-open" id="spec-open" href="lineage.html">
+          <span>open study</span>
+          <span class="arr" aria-hidden="true">↵</span>
+        </a>
+      </div>
+    </section>
+
+    <div class="scrubber">
+      <div class="scrub-nodes" id="scrub-nodes" role="tablist" aria-label="Studies along the torus"></div>
+      <div class="scrub-hint">DRAG OR SCROLL TO ROTATE · CLICK SLICE TO OPEN</div>
+    </div>
+  </main>
+
+  <!-- ═══ D2 OBSERVATORY MATRIX (LIST VIEW & NO-JS FALLBACK) ═══ -->
+  <div id="list-view">
+    <div class="mat-container">
+      <header class="mat-header">
+        <div>
+          <h1>kuramoto.dev</h1>
+          <p class="tagline">a small study of emergence, oscillation, and coupled systems</p>
+        </div>
+        <div class="mat-header-right">
+          <div class="mat-telemetry">09 STUDIES · 1 THREAD · <b>r = 0.99</b></div>
+          <button type="button" class="mat-torus-btn" id="btn-torus-view">torus view</button>
+        </div>
+      </header>
+
+      <div class="mat-grid">
+        <a class="mat-card" href="lineage.html" style="--acc:#ff8a80">
+          <div class="mat-top"><span class="mat-num">01</span><span>FOUNDATIONS</span></div>
+          <div class="mat-title">The Lineage</div>
+          <div class="mat-sub">One number line, rebuilt eleven times — from pebbles to the tangent</div>
+        </a>
+        <a class="mat-card" href="the-limit.html" style="--acc:#00b8d4">
+          <div class="mat-top"><span class="mat-num">02</span><span>CALCULUS</span></div>
+          <div class="mat-title">The Limit</div>
+          <div class="mat-sub">Riemann sums approaching the integral</div>
+        </a>
+        <a class="mat-card" href="chaos-theory.html" style="--acc:#6c5ce7">
+          <div class="mat-top"><span class="mat-num">03</span><span>DIVERGENCE</span></div>
+          <div class="mat-title">Chaos Theory</div>
+          <div class="mat-sub">Double pendulum — coupled nonlinear oscillators</div>
+        </a>
+        <a class="mat-card" href="self-similarity.html" style="--acc:#ff6b9d">
+          <div class="mat-top"><span class="mat-num">04</span><span>GEOMETRY</span></div>
+          <div class="mat-title">Shared Observation</div>
+          <div class="mat-sub">Seed of Life — seven overlapping circles, coupled where they overlap</div>
+        </a>
+        <a class="mat-card" href="synchronization.html" style="--acc:#ffa94d">
+          <div class="mat-top"><span class="mat-num">05</span><span>PHASE LOCK</span></div>
+          <div class="mat-title">Synchronization</div>
+          <div class="mat-sub">Kuramoto model — coupled phase oscillators</div>
+        </a>
+        <a class="mat-card" href="pnt.html" style="--acc:#2dd4bf">
+          <div class="mat-top"><span class="mat-num">06</span><span>SPHERE</span></div>
+          <div class="mat-title">Position · Navigation · Timing</div>
+          <div class="mat-sub">Clock drift on the sphere — a Kuramoto 'standing truce'</div>
+        </a>
+        <a class="mat-card" href="torus.html" style="--acc:#9b8cf0">
+          <div class="mat-top"><span class="mat-num">07</span><span>TOPOLOGY</span></div>
+          <div class="mat-title">The Torus</div>
+          <div class="mat-sub">Two coupled angles on a donut — a winding flow to a locking state on the surface</div>
+        </a>
+        <a class="mat-card" href="josephson-junction.html" style="--acc:#ffca28">
+          <div class="mat-top"><span class="mat-num">08</span><span>QUANTUM</span></div>
+          <div class="mat-title">One Josephson Junction</div>
+          <div class="mat-sub">Two superconductors, one phase difference — the supercurrent, the washboard, and the I–V curve</div>
+        </a>
+        <a class="mat-card" href="riemann-hypothesis.html" style="--acc:#3a9fd1">
+          <div class="mat-top"><span class="mat-num">09</span><span>PRIMES</span></div>
+          <div class="mat-title">The Riemann Hypothesis</div>
+          <div class="mat-sub">From the ground up — the question, and what was just proved</div>
+        </a>
+        <div class="mat-card coming-soon" style="--acc:#e0a64b">
+          <div class="mat-top"><span class="mat-num">10</span><span>SOON</span></div>
+          <div class="mat-title">Resonance</div>
+          <div class="mat-sub">The hidden frequency — coupled oscillators pulling voices out of noise</div>
+        </div>
+      </div>
+
+      <footer class="mat-footer">
+        <div class="mat-footer-links">
+          <span>kuramoto.dev</span>
+          <span class="sep">/</span>
+          <a href="/about.html">about</a>
+          <span class="sep">/</span>
+          <a href="https://buymeacoffee.com/honeyspoons" target="_blank" rel="noopener noreferrer">support</a>
+          <span class="sep">/</span>
+          <button type="button" id="replay-list">replay</button>
+        </div>
+        <span>[ single-file · no framework ]</span>
+      </footer>
+    </div>
   </div>
 
   <script>
   (function () {
     'use strict';
 
-    var introEl = document.getElementById('intro');
-    var canvas = document.getElementById('intro-canvas');
-    var topEl = document.getElementById('intro-top');
-    var captionEl = document.getElementById('intro-caption');
-    var enterBtn = document.getElementById('intro-enter');
-    var meterEl = document.getElementById('intro-meter');
-    var skipHintEl = document.getElementById('intro-skip-hint');
-    var replayBtn = document.getElementById('replay-intro');
-
-    if (!introEl || !canvas) return;
-    var ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
     var TAU = Math.PI * 2;
-    var DEFAULT_CAPTION = 'nine coupled studies along one continuous thread';
-
     var LINEAGE = [
-      { num: '01', short: 'Lineage',     title: 'The Lineage',            note: 'one number line, rebuilt eleven times',      color: '#ff8a80', glyph: 'pebbles' },
-      { num: '02', short: 'The Limit',   title: 'The Limit',              note: 'Riemann sums approaching the integral',      color: '#00b8d4', glyph: 'limit' },
-      { num: '03', short: 'Chaos',       title: 'Chaos Theory',           note: 'double pendulum, coupled divergence',        color: '#6c5ce7', glyph: 'chaos' },
-      { num: '04', short: 'Observation', title: 'Shared Observation',     note: 'seven circles coupled where they overlap',   color: '#ff6b9d', glyph: 'seed' },
-      { num: '05', short: 'Sync',        title: 'Synchronization',        note: 'coupled phase oscillators locking together', color: '#ffa94d', glyph: 'kuramoto' },
-      { num: '06', short: 'PNT',         title: 'Position · Nav · Timing',note: 'clock drift on the sphere, a standing truce',color: '#2dd4bf', glyph: 'sphere' },
-      { num: '07', short: 'The Torus',   title: 'The Torus',              note: 'two coupled angles winding to lock',         color: '#9b8cf0', glyph: 'torus' },
-      { num: '08', short: 'Josephson',   title: 'One Josephson Junction', note: 'two superconductors, one phase difference',  color: '#ffca28', glyph: 'josephson' },
-      { num: '09', short: 'Riemann',     title: 'The Riemann Hypothesis', note: 'zeros aligned along the critical line',      color: '#3a9fd1', glyph: 'riemann' }
+      { num: '01', short: 'Lineage',     title: 'The Lineage',                  tag: 'FOUNDATIONS', href: 'lineage.html',            note: 'One number line, rebuilt eleven times — from pebbles to the tangent', color: '#ff8a80', glyph: 'pebbles' },
+      { num: '02', short: 'The Limit',   title: 'The Limit',                    tag: 'CALCULUS',    href: 'the-limit.html',          note: 'Riemann sums approaching the integral',                               color: '#00b8d4', glyph: 'limit' },
+      { num: '03', short: 'Chaos',       title: 'Chaos Theory',                 tag: 'DIVERGENCE',  href: 'chaos-theory.html',       note: 'Double pendulum — coupled nonlinear oscillators',                     color: '#6c5ce7', glyph: 'chaos' },
+      { num: '04', short: 'Observation', title: 'Shared Observation',           tag: 'GEOMETRY',    href: 'self-similarity.html',    note: 'Seed of Life — seven overlapping circles, coupled where they overlap',color: '#ff6b9d', glyph: 'seed' },
+      { num: '05', short: 'Sync',        title: 'Synchronization',              tag: 'PHASE LOCK',  href: 'synchronization.html',    note: 'Kuramoto model — coupled phase oscillators locking together',         color: '#ffa94d', glyph: 'kuramoto' },
+      { num: '06', short: 'PNT',         title: 'Position · Navigation · Timing',tag: 'SPHERE',     href: 'pnt.html',                note: "Clock drift on the sphere — a Kuramoto 'standing truce'",             color: '#2dd4bf', glyph: 'sphere' },
+      { num: '07', short: 'The Torus',   title: 'The Torus',                    tag: 'TOPOLOGY',    href: 'torus.html',              note: 'Two coupled angles on a donut — winding flow to a locking state',     color: '#9b8cf0', glyph: 'torus' },
+      { num: '08', short: 'Josephson',   title: 'One Josephson Junction',       tag: 'QUANTUM',     href: 'josephson-junction.html', note: 'Two superconductors, one phase difference — washboard & I–V curve',   color: '#ffca28', glyph: 'josephson' },
+      { num: '09', short: 'Riemann',     title: 'The Riemann Hypothesis',       tag: 'PRIMES',      href: 'riemann-hypothesis.html', note: 'From the ground up — the question, and what was just proved',         color: '#3a9fd1', glyph: 'riemann' }
     ];
-
-    // Deterministic PRNG (Mulberry32) so animation & frame seeks are consistent
-    function mulberry32(seed) {
-      var a = seed >>> 0;
-      return function () {
-        a = (a + 0x6D2B79F5) >>> 0;
-        var t = Math.imul(a ^ (a >>> 15), 1 | a);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    }
 
     function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
     function lerp(a, b, u) { return a + (b - a) * u; }
@@ -505,62 +921,69 @@
       var k = 1 - clamp(u, 0, 1);
       return 1 - k * k * k;
     }
-
-    // State
-    var W = 0, H = 0, DPR = 1;
-    var layoutMode = 'line'; // 'line' | 'serpentine2' | 'serpentine3'
-    var nodePoints = [];
-    var spineSamples = [];
-    var spineTotalLen = 1;
-    var nodeArcT = []; // normalized [0..1] arc position along spine for each node
-    var ringRadius = 120;
-    var nodeRadius = 22;
-
-    var oscillators = [];
-    var nodeSeeds = [];
-    var OSC_COUNT = 36;
-
-    var active = document.documentElement.classList.contains('intro-active');
-    var entered = !active;
-    var leaving = false;
-    var rafId = null;
-    var lastNow = 0;
-    var simTime = 0;
-    var orderR = 0.08;
-    var orderPsi = 0;
-    var hoveredIdx = -1;
-    var pointerX = -9999, pointerY = -9999;
+    function wrapAngle(a) {
+      while (a > Math.PI) a -= TAU;
+      while (a < -Math.PI) a += TAU;
+      return a;
+    }
+    function mulberry32(seed) {
+      var a = seed >>> 0;
+      return function () {
+        a = (a + 0x6D2B79F5) >>> 0;
+        var t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
 
     var reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     function isReducedMotion() {
       return !!(reducedMotionQuery && reducedMotionQuery.matches);
     }
 
+    // ═════════════════════════════════════════════════════════════════
+    // PART 1: OPENING KURAMOTO LINEAGE ANIMATION (~4.05s resolve)
+    // ═════════════════════════════════════════════════════════════════
+    var introEl = document.getElementById('intro');
+    var introCanvas = document.getElementById('intro-canvas');
+    var introCtx = introCanvas ? introCanvas.getContext('2d') : null;
+    var topEl = document.getElementById('intro-top');
+    var captionEl = document.getElementById('intro-caption');
+    var enterBtn = document.getElementById('intro-enter');
+    var meterEl = document.getElementById('intro-meter');
+    var skipHintEl = document.getElementById('intro-skip-hint');
+
+    var DEFAULT_CAPTION = 'nine coupled studies along one continuous thread';
+    var IW = 0, IH = 0, IDPR = 1;
+    var introLayout = 'line';
+    var nodePoints = [], spineSamples = [], spineTotalLen = 1;
+    var ringRadius = 120, nodeRadius = 22;
+    var oscillators = [], nodeSeeds = [], OSC_COUNT = 36;
+    var introActive = document.documentElement.classList.contains('intro-active');
+    var introEntered = !introActive;
+    var introLeaving = false;
+    var introRaf = null, introLastNow = 0, simTime = 0;
+    var orderR = 0.08, orderPsi = 0, hoveredNode = -1;
+
     function initOscillators() {
       var rand = mulberry32(20260726);
       oscillators = [];
       for (var i = 0; i < OSC_COUNT; i++) {
-        // Spread natural frequencies symmetrically around ~0.95 rad/s
         var u = (i + 0.5) / OSC_COUNT - 0.5;
-        var omega = 0.85 + u * 2.1 + (rand() - 0.5) * 0.35;
-        var basePhase = (i / OSC_COUNT) * TAU + (rand() - 0.5) * 0.45;
         oscillators.push({
-          theta: basePhase,
-          omega: omega,
+          theta: (i / OSC_COUNT) * TAU + (rand() - 0.5) * 0.45,
+          omega: 0.85 + u * 2.1 + (rand() - 0.5) * 0.35,
           radialJitter: 0.72 + rand() * 0.58,
           driftAngle: rand() * TAU,
           size: 1.5 + rand() * 1.4,
           tint: i % 9
         });
       }
-
       nodeSeeds = [];
       for (var n = 0; n < LINEAGE.length; n++) {
-        // Place initial uncoupled seed positions around the central phase ring
-        var angle = -Math.PI * 0.85 + (n / LINEAGE.length) * TAU;
         nodeSeeds.push({
-          angle: angle,
-          omega: 0.55 + ((n % 3) - 1) * 0.42 + (n * 0.05),
+          angle: -Math.PI * 0.85 + (n / LINEAGE.length) * TAU,
+          omega: 0.55 + ((n % 3) - 1) * 0.42 + n * 0.05,
           radial: 0.86 + (n % 2) * 0.24
         });
       }
@@ -579,90 +1002,88 @@
     }
 
     function stepKuramoto(dt, t) {
-      // Coupling stays gentle during Act I, ramps sharply in Act II, stays locked in Act III
-      var kRamp = smoothstep(0.55, 2.35, t);
-      var K = 0.25 + kRamp * 5.6;
+      var kRamp = smoothstep(0.95, 3.15, t);
+      var K = 0.22 + kRamp * 5.6;
       computeOrderParameter();
       for (var i = 0; i < oscillators.length; i++) {
         var o = oscillators[i];
-        var dTheta = o.omega + K * orderR * Math.sin(orderPsi - o.theta);
-        o.theta += dTheta * dt;
+        o.theta += (o.omega + K * orderR * Math.sin(orderPsi - o.theta)) * dt;
       }
       computeOrderParameter();
     }
 
-    // Build layout coordinates + continuous polyline samples for the spine
-    function computeLayout() {
-      var cx = W * 0.5;
-      var cy = H * 0.505;
-      ringRadius = clamp(Math.min(W, H) * 0.22, 76, 158);
+    function buildSerpentineSamples(segments) {
+      spineSamples = [];
+      for (var i = 0; i < segments.length; i++) {
+        var seg = segments[i];
+        if (seg.type === 'line') {
+          for (var s = (i === 0 ? 0 : 1); s <= 32; s++) {
+            var u = s / 32;
+            spineSamples.push({ x: lerp(seg.x0, seg.x1, u), y: lerp(seg.y0, seg.y1, u) });
+          }
+        } else if (seg.type === 'turnRight') {
+          var cy = (seg.y0 + seg.y1) * 0.5;
+          for (var a = 1; a <= 26; a++) {
+            var ang = -Math.PI * 0.5 + (a / 26) * Math.PI;
+            spineSamples.push({ x: seg.x + Math.cos(ang) * (seg.r * 0.62), y: cy + Math.sin(ang) * seg.r });
+          }
+          if (Math.abs(seg.x - seg.xEnd) > 1) {
+            for (var t = 1; t <= 8; t++) {
+              spineSamples.push({ x: lerp(seg.x, seg.xEnd, t / 8), y: seg.y1 });
+            }
+          }
+        } else if (seg.type === 'turnLeft') {
+          var cy2 = (seg.y0 + seg.y1) * 0.5;
+          for (var b = 1; b <= 26; b++) {
+            var ang2 = -Math.PI * 0.5 - (b / 26) * Math.PI;
+            spineSamples.push({ x: seg.x + Math.cos(ang2) * (seg.r * 0.62), y: cy2 + Math.sin(ang2) * seg.r });
+          }
+        }
+      }
+    }
 
+    function computeIntroLayout() {
+      var cx = IW * 0.5, cy = IH * 0.505;
+      ringRadius = clamp(Math.min(IW, IH) * 0.22, 76, 158);
       nodePoints = [];
       spineSamples = [];
-      nodeArcT = [];
 
-      if (W >= 920) {
-        layoutMode = 'line';
-        nodeRadius = clamp(W * 0.0175, 19, 24);
-        var spanW = Math.min(W * 0.84, 1080);
+      if (IW >= 920) {
+        introLayout = 'line';
+        nodeRadius = clamp(IW * 0.0175, 19, 24);
+        var spanW = Math.min(IW * 0.84, 1080);
         var x0 = cx - spanW * 0.5;
-        var stepX = spanW / (LINEAGE.length - 1);
         for (var i = 0; i < LINEAGE.length; i++) {
-          nodePoints.push({ x: x0 + i * stepX, y: cy });
+          nodePoints.push({ x: x0 + (i / 8) * spanW, y: cy });
         }
-        // Straight spine with small lead-in and open continuation tail
-        var samples = 120;
-        for (var s = 0; s <= samples; s++) {
-          var u = s / samples;
-          spineSamples.push({ x: lerp(x0, x0 + spanW, u), y: cy });
+        for (var s = 0; s <= 120; s++) {
+          spineSamples.push({ x: lerp(x0, x0 + spanW, s / 120), y: cy });
         }
-      } else if (W >= 620) {
-        // Fold unfolded / tablet: graceful 2-row continuous serpentine (5 top L->R, 4 bottom R->L)
-        layoutMode = 'serpentine2';
-        nodeRadius = clamp(W * 0.029, 19, 23);
-        var rowW = Math.min(W * 0.78, 560);
-        var leftX = cx - rowW * 0.5;
-        var rightX = cx + rowW * 0.5;
-        var rowGap = clamp(H * 0.21, 138, 190);
-        var topY = cy - rowGap * 0.5;
-        var botY = cy + rowGap * 0.5;
-
-        // Top row: 0..4 left to right
-        for (var a = 0; a < 5; a++) {
-          nodePoints.push({ x: lerp(leftX, rightX, a / 4), y: topY });
-        }
-        // Bottom row: 5..8 right to left, slightly inset so turnaround arc breathes
-        var botSpan = rowW * 0.78;
-        var botLeft = cx - botSpan * 0.5;
-        var botRight = cx + botSpan * 0.5;
-        for (var b = 0; b < 4; b++) {
-          nodePoints.push({ x: lerp(botRight, botLeft, b / 3), y: botY });
-        }
-
+      } else if (IW >= 620) {
+        introLayout = 'serpentine2';
+        nodeRadius = clamp(IW * 0.029, 19, 23);
+        var rowW = Math.min(IW * 0.78, 560);
+        var leftX = cx - rowW * 0.5, rightX = cx + rowW * 0.5;
+        var rowGap = clamp(IH * 0.21, 138, 190);
+        var topY = cy - rowGap * 0.5, botY = cy + rowGap * 0.5;
+        for (var a = 0; a < 5; a++) nodePoints.push({ x: lerp(leftX, rightX, a / 4), y: topY });
+        var botSpan = rowW * 0.78, botLeft = cx - botSpan * 0.5, botRight = cx + botSpan * 0.5;
+        for (var b = 0; b < 4; b++) nodePoints.push({ x: lerp(botRight, botLeft, b / 3), y: botY });
         buildSerpentineSamples([
           { type: 'line', x0: leftX, y0: topY, x1: rightX, y1: topY },
           { type: 'turnRight', x: rightX, y0: topY, y1: botY, r: rowGap * 0.5, xEnd: botRight },
           { type: 'line', x0: botRight, y0: botY, x1: botLeft, y1: botY }
         ]);
       } else {
-        // Narrow phone: 3-row continuous serpentine (3 + 3 + 3)
-        layoutMode = 'serpentine3';
-        nodeRadius = clamp(W * 0.046, 16, 20);
-        var span3 = Math.min(W * 0.62, 240);
-        var lx = cx - span3 * 0.5;
-        var rx = cx + span3 * 0.5;
-        var gap3 = clamp(H * 0.165, 112, 146);
-        var y1 = cy - gap3;
-        var y2 = cy;
-        var y3 = cy + gap3;
-
-        // Row 1: 0,1,2 left -> right
+        introLayout = 'serpentine3';
+        nodeRadius = clamp(IW * 0.046, 16, 20);
+        var span3 = Math.min(IW * 0.62, 240);
+        var lx = cx - span3 * 0.5, rx = cx + span3 * 0.5;
+        var gap3 = clamp(IH * 0.165, 112, 146);
+        var y1 = cy - gap3, y2 = cy, y3 = cy + gap3;
         for (var r1 = 0; r1 < 3; r1++) nodePoints.push({ x: lerp(lx, rx, r1 / 2), y: y1 });
-        // Row 2: 3,4,5 right -> left
         for (var r2 = 0; r2 < 3; r2++) nodePoints.push({ x: lerp(rx, lx, r2 / 2), y: y2 });
-        // Row 3: 6,7,8 left -> right
         for (var r3 = 0; r3 < 3; r3++) nodePoints.push({ x: lerp(lx, rx, r3 / 2), y: y3 });
-
         buildSerpentineSamples([
           { type: 'line', x0: lx, y0: y1, x1: rx, y1: y1 },
           { type: 'turnRight', x: rx, y0: y1, y1: y2, r: gap3 * 0.5, xEnd: rx },
@@ -672,70 +1093,13 @@
         ]);
       }
 
-      // Compute cumulative arc length along spineSamples
       spineTotalLen = 0;
       spineSamples[0].dist = 0;
       for (var k = 1; k < spineSamples.length; k++) {
-        var dx = spineSamples[k].x - spineSamples[k - 1].x;
-        var dy = spineSamples[k].y - spineSamples[k - 1].y;
-        spineTotalLen += Math.hypot(dx, dy);
+        spineTotalLen += Math.hypot(spineSamples[k].x - spineSamples[k - 1].x, spineSamples[k].y - spineSamples[k - 1].y);
         spineSamples[k].dist = spineTotalLen;
       }
       if (spineTotalLen < 1) spineTotalLen = 1;
-
-      // Map each node to its closest normalized arc distance along the spine
-      for (var n = 0; n < nodePoints.length; n++) {
-        var np = nodePoints[n];
-        var bestD = Infinity;
-        var bestArc = n / (nodePoints.length - 1);
-        for (var m = 0; m < spineSamples.length; m++) {
-          var d = Math.hypot(spineSamples[m].x - np.x, spineSamples[m].y - np.y);
-          if (d < bestD) {
-            bestD = d;
-            bestArc = spineSamples[m].dist / spineTotalLen;
-          }
-        }
-        nodeArcT.push(bestArc);
-      }
-    }
-
-    function buildSerpentineSamples(segments) {
-      spineSamples = [];
-      for (var i = 0; i < segments.length; i++) {
-        var seg = segments[i];
-        if (seg.type === 'line') {
-          var steps = 32;
-          for (var s = (i === 0 ? 0 : 1); s <= steps; s++) {
-            var u = s / steps;
-            spineSamples.push({ x: lerp(seg.x0, seg.x1, u), y: lerp(seg.y0, seg.y1, u) });
-          }
-        } else if (seg.type === 'turnRight') {
-          var cy = (seg.y0 + seg.y1) * 0.5;
-          var r = seg.r;
-          var arcSteps = 26;
-          for (var a = 1; a <= arcSteps; a++) {
-            var ang = -Math.PI * 0.5 + (a / arcSteps) * Math.PI;
-            var px = seg.x + Math.cos(ang) * (r * 0.62);
-            var py = cy + Math.sin(ang) * r;
-            spineSamples.push({ x: px, y: py });
-          }
-          if (Math.abs(seg.x - seg.xEnd) > 1) {
-            for (var t = 1; t <= 8; t++) {
-              spineSamples.push({ x: lerp(seg.x, seg.xEnd, t / 8), y: seg.y1 });
-            }
-          }
-        } else if (seg.type === 'turnLeft') {
-          var cy2 = (seg.y0 + seg.y1) * 0.5;
-          var r2 = seg.r;
-          var arcSteps2 = 26;
-          for (var b = 1; b <= arcSteps2; b++) {
-            var ang2 = -Math.PI * 0.5 - (b / arcSteps2) * Math.PI;
-            var px2 = seg.x + Math.cos(ang2) * (r2 * 0.62);
-            var py2 = cy2 + Math.sin(ang2) * r2;
-            spineSamples.push({ x: px2, y: py2 });
-          }
-        }
-      }
     }
 
     function sampleSpine(normT) {
@@ -747,26 +1111,24 @@
         else hi = mid;
       }
       var a = spineSamples[lo], b = spineSamples[hi];
-      var span = b.dist - a.dist;
-      var f = span > 0.0001 ? (target - a.dist) / span : 0;
+      var f = (b.dist - a.dist) > 0.0001 ? (target - a.dist) / (b.dist - a.dist) : 0;
       return { x: lerp(a.x, b.x, f), y: lerp(a.y, b.y, f) };
     }
 
-    function resize() {
+    function resizeIntro() {
       var vv = window.visualViewport;
-      W = Math.round(vv ? vv.width : window.innerWidth);
-      H = Math.round(vv ? vv.height : window.innerHeight);
-      var isTouchOrNarrow = W < 900 || ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-      DPR = Math.min(window.devicePixelRatio || 1, isTouchOrNarrow ? 1.5 : 2);
-      canvas.width = Math.max(1, Math.round(W * DPR));
-      canvas.height = Math.max(1, Math.round(H * DPR));
-      canvas.style.width = W + 'px';
-      canvas.style.height = H + 'px';
-      computeLayout();
+      IW = Math.round(vv ? vv.width : window.innerWidth);
+      IH = Math.round(vv ? vv.height : window.innerHeight);
+      var isTouchOrNarrow = IW < 900 || ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+      IDPR = Math.min(window.devicePixelRatio || 1, isTouchOrNarrow ? 1.5 : 2);
+      introCanvas.width = Math.max(1, Math.round(IW * IDPR));
+      introCanvas.height = Math.max(1, Math.round(IH * IDPR));
+      introCanvas.style.width = IW + 'px';
+      introCanvas.style.height = IH + 'px';
+      computeIntroLayout();
     }
 
-    // ── Geometric micro-glyphs for each of the 9 lineage nodes ──────────
-    function drawGlyph(type, x, y, r, color, alpha, t, lockAmt) {
+    function drawIntroGlyph(ctx, type, x, y, r, color, alpha, t, lockAmt) {
       ctx.save();
       ctx.translate(x, y);
       ctx.strokeStyle = color;
@@ -775,66 +1137,38 @@
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      var breath = Math.sin(t * 1.4) * 0.06;
-
       if (type === 'pebbles') {
-        // Counting pebbles settling into ticks along a hairline number line
         ctx.globalAlpha = alpha * 0.45;
-        ctx.beginPath();
-        ctx.moveTo(-r * 0.68, r * 0.16);
-        ctx.lineTo(r * 0.68, r * 0.16);
-        ctx.stroke();
-
+        ctx.beginPath(); ctx.moveTo(-r * 0.68, r * 0.16); ctx.lineTo(r * 0.68, r * 0.16); ctx.stroke();
         ctx.globalAlpha = alpha * 0.95;
-        var count = 5;
-        for (var i = 0; i < count; i++) {
-          var u = (i - 2) / 2.2;
-          var px = u * r * 0.62;
-          var scatterY = Math.sin(i * 2.1 + t * 0.8) * r * 0.22 * (1 - lockAmt);
-          var py = r * 0.16 - r * 0.28 + scatterY;
-          ctx.beginPath();
-          ctx.arc(px, py, 1.85, 0, TAU);
-          ctx.fill();
-          // Tiny vertical tick on the line
-          ctx.beginPath();
-          ctx.moveTo(px, r * 0.06);
-          ctx.lineTo(px, r * 0.26);
-          ctx.stroke();
+        for (var i = 0; i < 5; i++) {
+          var px = ((i - 2) / 2.2) * r * 0.62;
+          var py = -r * 0.12 + Math.sin(i * 2.1 + t * 0.8) * r * 0.22 * (1 - lockAmt);
+          ctx.beginPath(); ctx.arc(px, py, 1.85, 0, TAU); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(px, r * 0.06); ctx.lineTo(px, r * 0.26); ctx.stroke();
         }
       } else if (type === 'limit') {
-        // Riemann bars approaching a smooth curve
-        var bars = 5;
-        var bw = (r * 1.15) / bars;
-        var bx0 = -r * 0.575;
-        var baseY = r * 0.46;
+        var bw = (r * 1.15) / 5, bx0 = -r * 0.575, baseY = r * 0.46;
         ctx.globalAlpha = alpha * 0.38;
-        for (var j = 0; j < bars; j++) {
-          var nu = (j + 0.5) / bars;
-          var h = (0.22 + 0.68 * Math.sin(nu * Math.PI * 0.82)) * r * 0.92;
+        for (var j = 0; j < 5; j++) {
+          var h = (0.22 + 0.68 * Math.sin(((j + 0.5) / 5) * Math.PI * 0.82)) * r * 0.92;
           ctx.fillRect(bx0 + j * bw + 0.7, baseY - h, bw - 1.4, h);
         }
         ctx.globalAlpha = alpha * 0.95;
         ctx.beginPath();
         for (var s = 0; s <= 16; s++) {
           var su = s / 16;
-          var sx = bx0 + su * r * 1.15;
           var sy = baseY - (0.22 + 0.68 * Math.sin(su * Math.PI * 0.82)) * r * 0.92;
-          if (s === 0) ctx.moveTo(sx, sy);
-          else ctx.lineTo(sx, sy);
+          if (s === 0) ctx.moveTo(bx0 + su * r * 1.15, sy);
+          else ctx.lineTo(bx0 + su * r * 1.15, sy);
         }
         ctx.stroke();
       } else if (type === 'chaos') {
-        // Double pendulum two-arm pivot with faint trace
         var a1 = 0.55 + Math.sin(t * 1.35) * 0.42;
         var a2 = a1 + 0.65 + Math.cos(t * 2.15) * 0.62;
-        var l1 = r * 0.42;
-        var l2 = r * 0.40;
-        var x1 = Math.sin(a1) * l1;
-        var y1 = -r * 0.45 + Math.cos(a1) * l1;
-        var x2 = x1 + Math.sin(a2) * l2;
-        var y2 = y1 + Math.cos(a2) * l2;
-
-        // Faint historical arc
+        var l1 = r * 0.42, l2 = r * 0.40;
+        var x1 = Math.sin(a1) * l1, y1 = -r * 0.45 + Math.cos(a1) * l1;
+        var x2 = x1 + Math.sin(a2) * l2, y2 = y1 + Math.cos(a2) * l2;
         ctx.globalAlpha = alpha * 0.28;
         ctx.beginPath();
         for (var k = 0; k <= 12; k++) {
@@ -843,271 +1177,160 @@
           var ka2 = ka1 + 0.65 + Math.cos(tk * 2.15) * 0.62;
           var kx = Math.sin(ka1) * l1 + Math.sin(ka2) * l2;
           var ky = -r * 0.45 + Math.cos(ka1) * l1 + Math.cos(ka2) * l2;
-          if (k === 0) ctx.moveTo(kx, ky);
-          else ctx.lineTo(kx, ky);
+          if (k === 0) ctx.moveTo(kx, ky); else ctx.lineTo(kx, ky);
         }
         ctx.stroke();
-
         ctx.globalAlpha = alpha * 0.92;
-        ctx.beginPath();
-        ctx.moveTo(0, -r * 0.45);
-        ctx.lineTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(x1, y1, 2.0, 0, TAU);
-        ctx.arc(x2, y2, 2.3, 0, TAU);
-        ctx.fill();
+        ctx.beginPath(); ctx.moveTo(0, -r * 0.45); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x1, y1, 2.0, 0, TAU); ctx.arc(x2, y2, 2.3, 0, TAU); ctx.fill();
       } else if (type === 'seed') {
-        // Seed of Life: 1 center + 6 overlapping circles
-        var cr = r * 0.31;
-        ctx.lineWidth = 1.05;
-        ctx.globalAlpha = alpha * 0.72;
-        ctx.beginPath();
-        ctx.arc(0, 0, cr, 0, TAU);
-        ctx.stroke();
-        var rot = t * 0.12;
+        var cr = r * 0.31; ctx.lineWidth = 1.05; ctx.globalAlpha = alpha * 0.72;
+        ctx.beginPath(); ctx.arc(0, 0, cr, 0, TAU); ctx.stroke();
         for (var c = 0; c < 6; c++) {
-          var ang = rot + (c / 6) * TAU;
-          ctx.beginPath();
-          ctx.arc(Math.cos(ang) * cr, Math.sin(ang) * cr, cr, 0, TAU);
-          ctx.stroke();
+          var ang = t * 0.12 + (c / 6) * TAU;
+          ctx.beginPath(); ctx.arc(Math.cos(ang) * cr, Math.sin(ang) * cr, cr, 0, TAU); ctx.stroke();
         }
       } else if (type === 'kuramoto') {
-        // Signature favicon ring + phase-locked glowing arc
-        var kr = r * 0.56;
-        ctx.globalAlpha = alpha * 0.35;
-        ctx.beginPath();
-        ctx.arc(0, 0, kr, 0, TAU);
-        ctx.stroke();
-
-        var centerAng = t * 0.85;
-        ctx.globalAlpha = alpha * 0.95;
-        ctx.lineWidth = 2.0;
-        ctx.beginPath();
-        ctx.arc(0, 0, kr, centerAng - 0.55, centerAng + 0.55);
-        ctx.stroke();
-
-        var offsets = [-0.42, -0.14, 0.14, 0.42];
-        for (var d = 0; d < offsets.length; d++) {
-          var da = centerAng + offsets[d];
-          ctx.beginPath();
-          ctx.arc(Math.cos(da) * kr, Math.sin(da) * kr, 1.85, 0, TAU);
-          ctx.fill();
-        }
+        var kr = r * 0.56, ca = t * 0.85;
+        ctx.globalAlpha = alpha * 0.35; ctx.beginPath(); ctx.arc(0, 0, kr, 0, TAU); ctx.stroke();
+        ctx.globalAlpha = alpha * 0.95; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.arc(0, 0, kr, ca - 0.55, ca + 0.55); ctx.stroke();
+        [-0.42, -0.14, 0.14, 0.42].forEach(function (off) {
+          ctx.beginPath(); ctx.arc(Math.cos(ca + off) * kr, Math.sin(ca + off) * kr, 1.85, 0, TAU); ctx.fill();
+        });
       } else if (type === 'sphere') {
-        // Meridian sphere with subtle orbital drift dot
-        var sr = r * 0.56;
-        ctx.globalAlpha = alpha * 0.78;
-        ctx.beginPath();
-        ctx.arc(0, 0, sr, 0, TAU);
-        ctx.stroke();
-
+        var sr = r * 0.56, pa = t * 1.1;
+        ctx.globalAlpha = alpha * 0.78; ctx.beginPath(); ctx.arc(0, 0, sr, 0, TAU); ctx.stroke();
         ctx.globalAlpha = alpha * 0.42;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, sr, sr * 0.36, 0, 0, TAU);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.ellipse(0, 0, sr * 0.42, sr, 0, 0, TAU);
-        ctx.stroke();
-
+        ctx.beginPath(); ctx.ellipse(0, 0, sr, sr * 0.36, 0, 0, TAU); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, 0, sr * 0.42, sr, 0, 0, TAU); ctx.stroke();
         ctx.globalAlpha = alpha * 0.98;
-        var pa = t * 1.1;
-        ctx.beginPath();
-        ctx.arc(Math.cos(pa) * sr, Math.sin(pa) * sr * 0.36, 2.1, 0, TAU);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(Math.cos(pa) * sr, Math.sin(pa) * sr * 0.36, 2.1, 0, TAU); ctx.fill();
       } else if (type === 'torus') {
-        // Nested torus outline with winding flow line
         var rx = r * 0.64, ry = r * 0.42;
         ctx.globalAlpha = alpha * 0.75;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, rx, ry, 0, 0, TAU);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.ellipse(0, 0, rx * 0.38, ry * 0.32, 0, 0, TAU);
-        ctx.stroke();
-
-        ctx.globalAlpha = alpha * 0.92;
-        ctx.beginPath();
+        ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, TAU); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.38, ry * 0.32, 0, 0, TAU); ctx.stroke();
+        ctx.globalAlpha = alpha * 0.92; ctx.beginPath();
         for (var w = 0; w <= 24; w++) {
           var u1 = (w / 24) * TAU;
           var wx = (rx * 0.68 + Math.cos(u1 * 3 + t * 0.7) * rx * 0.18) * Math.cos(u1);
           var wy = (ry * 0.66 + Math.sin(u1 * 3 + t * 0.7) * ry * 0.18) * Math.sin(u1);
-          if (w === 0) ctx.moveTo(wx, wy);
-          else ctx.lineTo(wx, wy);
+          if (w === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
         }
         ctx.stroke();
       } else if (type === 'josephson') {
-        // Tilted washboard sine wave + rolling superconducting phase bead
-        ctx.globalAlpha = alpha * 0.85;
-        ctx.beginPath();
+        ctx.globalAlpha = alpha * 0.85; ctx.beginPath();
         for (var jw = 0; jw <= 24; jw++) {
           var ju = jw / 24;
           var jx = lerp(-r * 0.64, r * 0.64, ju);
           var jy = (ju - 0.5) * r * 0.52 + Math.sin(ju * TAU * 1.75) * r * 0.18;
-          if (jw === 0) ctx.moveTo(jx, jy);
-          else ctx.lineTo(jx, jy);
+          if (jw === 0) ctx.moveTo(jx, jy); else ctx.lineTo(jx, jy);
         }
         ctx.stroke();
-
         var bu = 0.5 + Math.sin(t * 1.65) * 0.22;
-        var bx = lerp(-r * 0.64, r * 0.64, bu);
-        var by = (bu - 0.5) * r * 0.52 + Math.sin(bu * TAU * 1.75) * r * 0.18 - 2.6;
-        ctx.globalAlpha = alpha;
-        ctx.beginPath();
-        ctx.arc(bx, by, 2.3, 0, TAU);
+        ctx.globalAlpha = alpha; ctx.beginPath();
+        ctx.arc(lerp(-r * 0.64, r * 0.64, bu), (bu - 0.5) * r * 0.52 + Math.sin(bu * TAU * 1.75) * r * 0.18 - 2.6, 2.3, 0, TAU);
         ctx.fill();
       } else if (type === 'riemann') {
-        // Critical strip + Re(s) = 1/2 line with aligned zeros
-        ctx.globalAlpha = alpha * 0.25;
-        ctx.fillRect(-r * 0.34, -r * 0.58, r * 0.68, r * 1.16);
-
-        ctx.globalAlpha = alpha * 0.78;
-        ctx.beginPath();
-        ctx.moveTo(0, -r * 0.62);
-        ctx.lineTo(0, r * 0.62);
-        ctx.stroke();
-
+        ctx.globalAlpha = alpha * 0.25; ctx.fillRect(-r * 0.34, -r * 0.58, r * 0.68, r * 1.16);
+        ctx.globalAlpha = alpha * 0.78; ctx.beginPath(); ctx.moveTo(0, -r * 0.62); ctx.lineTo(0, r * 0.62); ctx.stroke();
         ctx.globalAlpha = alpha;
-        var zeros = [-0.40, -0.15, 0.12, 0.38];
-        for (var z = 0; z < zeros.length; z++) {
-          var pulse = 1.85 + Math.sin(t * 2.0 + z * 1.1) * 0.35 + breath;
-          ctx.beginPath();
-          ctx.arc(0, zeros[z] * r, Math.max(1.2, pulse), 0, TAU);
-          ctx.fill();
-        }
+        [-0.40, -0.15, 0.12, 0.38].forEach(function (z, idx) {
+          ctx.beginPath(); ctx.arc(0, z * r, Math.max(1.2, 1.85 + Math.sin(t * 2.0 + idx * 1.1) * 0.35), 0, TAU); ctx.fill();
+        });
       }
-
       ctx.restore();
     }
 
-    function updateCaption() {
+    function updateIntroCaption() {
       if (!captionEl) return;
-      if (hoveredIdx >= 0 && hoveredIdx < LINEAGE.length) {
-        var item = LINEAGE[hoveredIdx];
+      if (hoveredNode >= 0 && hoveredNode < LINEAGE.length) {
+        var it = LINEAGE[hoveredNode];
+        var cleanNote = it.note.indexOf(' — ') !== -1 ? it.note.split(' — ')[1] : it.note;
         captionEl.innerHTML =
-          '<span class="cap-num" style="color:' + item.color + '">' + item.num + '</span>' +
-          '<span class="cap-title">' + item.title + '</span>' +
-          ' &mdash; ' + item.note;
+          '<span class="cap-num" style="color:' + it.color + '">' + it.num + '</span>' +
+          '<span class="cap-title">' + it.title + '</span> · ' + cleanNote;
       } else {
         captionEl.textContent = DEFAULT_CAPTION;
       }
     }
 
-    function renderFrame(t) {
+    function renderIntroFrame(t) {
+      if (!introCtx) return;
+      var ctx = introCtx;
       ctx.save();
-      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-
-      // Clean deep obsidian field
+      ctx.setTransform(IDPR, 0, 0, IDPR, 0, 0);
       ctx.fillStyle = '#0a0a0f';
-      ctx.fillRect(0, 0, W, H);
+      ctx.fillRect(0, 0, IW, IH);
 
-      var cx = W * 0.5;
-      var cy = H * 0.505;
+      var cx = IW * 0.5, cy = IH * 0.505;
+      var lockPhase = smoothstep(1.20, 2.95, t);
+      var unwindPhase = smoothstep(1.85, 3.70, t);
+      var spineDraw = smoothstep(2.15, 3.95, t);
+      var resolved = smoothstep(3.70, 4.35, t);
 
-      // Timeline envelopes (seconds):
-      // Act I   (0.00 -> 1.25): uncoupled Kuramoto ring + ambient field
-      // Act II  (1.25 -> 2.85): oscillators lock, ring dissolves into continuous lineage spine
-      // Act III (2.85+):        resolved lineage + traveling coherence pulse + click to enter
-      var lockPhase = smoothstep(0.95, 2.25, t);
-      var unwindPhase = smoothstep(1.30, 2.75, t);
-      var spineDraw = smoothstep(1.55, 2.85, t);
-      var resolved = smoothstep(2.65, 3.25, t);
-
-      // 1. Subtle astronomical reference circle & axes (fades gracefully as lineage takes focus)
+      // 1. Reference circle & axes
       var ringAlpha = (1 - unwindPhase * 0.72) * 0.30;
       if (ringAlpha > 0.005) {
         ctx.save();
         ctx.strokeStyle = '#3a3a52';
         ctx.lineWidth = 1;
         ctx.globalAlpha = ringAlpha;
-        ctx.beginPath();
-        ctx.arc(cx, cy, ringRadius, 0, TAU);
-        ctx.stroke();
-
-        // Outer whisper ring
+        ctx.beginPath(); ctx.arc(cx, cy, ringRadius, 0, TAU); ctx.stroke();
         ctx.globalAlpha = ringAlpha * 0.5;
-        ctx.beginPath();
-        ctx.arc(cx, cy, ringRadius * 1.48, 0, TAU);
-        ctx.stroke();
-
-        // Quiet crosshair
+        ctx.beginPath(); ctx.arc(cx, cy, ringRadius * 1.48, 0, TAU); ctx.stroke();
         ctx.globalAlpha = ringAlpha * 0.45;
         ctx.beginPath();
-        ctx.moveTo(cx - ringRadius * 1.18, cy);
-        ctx.lineTo(cx + ringRadius * 1.18, cy);
-        ctx.moveTo(cx, cy - ringRadius * 1.18);
-        ctx.lineTo(cx, cy + ringRadius * 1.18);
+        ctx.moveTo(cx - ringRadius * 1.18, cy); ctx.lineTo(cx + ringRadius * 1.18, cy);
+        ctx.moveTo(cx, cy - ringRadius * 1.18); ctx.lineTo(cx, cy + ringRadius * 1.18);
         ctx.stroke();
         ctx.restore();
       }
 
-      // 2. Ambient Kuramoto oscillators (orbit in Act I, lock in Act II, become subtle spine dust in Act III)
+      // 2. Ambient Kuramoto oscillators
       var oscFade = 1 - resolved * 0.62;
       ctx.save();
       for (var i = 0; i < oscillators.length; i++) {
         var o = oscillators[i];
-        // Ring position
         var rOrbit = ringRadius * lerp(o.radialJitter, 1.0, lockPhase);
         var oxRing = cx + Math.cos(o.theta) * rOrbit;
         var oyRing = cy + Math.sin(o.theta) * rOrbit;
-
-        // Spine echo position (distributed gently around the lineage path)
         var sp = sampleSpine((i + 0.5) / oscillators.length);
         var haloR = 26 + (i % 5) * 9;
         var haloAng = o.theta * 0.6 + o.driftAngle;
-        var oxSpine = sp.x + Math.cos(haloAng) * haloR;
-        var oySpine = sp.y + Math.sin(haloAng) * haloR * 0.65;
+        var ox = lerp(oxRing, sp.x + Math.cos(haloAng) * haloR, easeOutCubic(unwindPhase));
+        var oy = lerp(oyRing, sp.y + Math.sin(haloAng) * haloR * 0.65, easeOutCubic(unwindPhase));
 
-        var ox = lerp(oxRing, oxSpine, easeOutCubic(unwindPhase));
-        var oy = lerp(oyRing, oySpine, easeOutCubic(unwindPhase));
-
-        // Faint phase trail on the circle during Act I/II
         if (unwindPhase < 0.85) {
           ctx.strokeStyle = '#4fc3f7';
           ctx.lineWidth = 1.1;
           ctx.globalAlpha = (1 - unwindPhase) * (0.18 + lockPhase * 0.22);
-          ctx.beginPath();
-          ctx.arc(cx, cy, rOrbit, o.theta - 0.36, o.theta);
-          ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx, cy, rOrbit, o.theta - 0.36, o.theta); ctx.stroke();
         }
-
         ctx.fillStyle = lockPhase > 0.45 ? LINEAGE[o.tint].color : '#9c9cb4';
         ctx.globalAlpha = oscFade * (0.44 + lockPhase * 0.36);
-        ctx.beginPath();
-        ctx.arc(ox, oy, o.size * lerp(1, 0.72, resolved), 0, TAU);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(ox, oy, o.size * lerp(1, 0.72, resolved), 0, TAU); ctx.fill();
       }
 
-      // Central phase-lock vector (order parameter r) in Act I -> Act II
-      var vecAlpha = (1 - unwindPhase) * smoothstep(0.2, 1.1, t) * 0.75;
+      // Central order-parameter vector r
+      var vecAlpha = (1 - unwindPhase) * smoothstep(0.2, 1.1, t) * 0.78;
       if (vecAlpha > 0.01) {
         var vx = cx + Math.cos(orderPsi) * ringRadius * orderR;
         var vy = cy + Math.sin(orderPsi) * ringRadius * orderR;
         ctx.strokeStyle = '#4fc3f7';
         ctx.lineWidth = 1.5;
         ctx.globalAlpha = vecAlpha;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(vx, vy);
-        ctx.stroke();
-
-        // Locked arc on the ring echoing favicon.svg
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(vx, vy); ctx.stroke();
         ctx.lineWidth = 2.4;
         ctx.globalAlpha = vecAlpha * clamp(orderR * 1.15, 0, 1);
-        ctx.beginPath();
-        ctx.arc(cx, cy, ringRadius, orderPsi - 0.52 * orderR, orderPsi + 0.52 * orderR);
-        ctx.stroke();
-
+        ctx.beginPath(); ctx.arc(cx, cy, ringRadius, orderPsi - 0.52 * orderR, orderPsi + 0.52 * orderR); ctx.stroke();
         ctx.fillStyle = '#4fc3f7';
-        ctx.beginPath();
-        ctx.arc(vx, vy, 3.2, 0, TAU);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(vx, vy, 3.2, 0, TAU); ctx.fill();
       }
       ctx.restore();
 
-      // 3. Continuous lineage spine drawing from node 01 -> node 09
+      // 3. Continuous lineage spine
       if (spineDraw > 0.005 && spineSamples.length > 1) {
         var maxDist = spineDraw * spineTotalLen;
         ctx.save();
@@ -1120,8 +1343,7 @@
           if (spineSamples[s].dist <= maxDist) {
             ctx.lineTo(spineSamples[s].x, spineSamples[s].y);
           } else {
-            var prev = spineSamples[s - 1];
-            var cur = spineSamples[s];
+            var prev = spineSamples[s - 1], cur = spineSamples[s];
             var f = (maxDist - prev.dist) / Math.max(0.0001, cur.dist - prev.dist);
             ctx.lineTo(lerp(prev.x, cur.x, f), lerp(prev.y, cur.y, f));
             break;
@@ -1129,358 +1351,894 @@
         }
         ctx.stroke();
 
-        // Subtle dashed continuation beyond 09 (lineage still open: Resonance -> ...)
+        // Open Resonance stub
         if (resolved > 0.15) {
           var lastPt = nodePoints[nodePoints.length - 1];
-          var tailLen = layoutMode === 'line' ? 38 : 26;
-          var dirX = (layoutMode === 'serpentine2') ? -1 : 1;
-          ctx.setLineDash([3, 4]);
-          ctx.strokeStyle = '#e0a64b';
-          ctx.lineWidth = 1.1;
-          ctx.globalAlpha = resolved * 0.35;
+          var tailLen = introLayout === 'line' ? 38 : 26;
+          var dirX = introLayout === 'serpentine2' ? -1 : 1;
+          ctx.setLineDash([3, 4]); ctx.strokeStyle = '#e0a64b'; ctx.lineWidth = 1.1; ctx.globalAlpha = resolved * 0.35;
           ctx.beginPath();
           ctx.moveTo(lastPt.x + dirX * (nodeRadius + 4), lastPt.y);
           ctx.lineTo(lastPt.x + dirX * (nodeRadius + tailLen), lastPt.y);
-          ctx.stroke();
-          ctx.setLineDash([]);
-
-          ctx.fillStyle = '#e0a64b';
-          ctx.globalAlpha = resolved * 0.42;
-          ctx.beginPath();
-          ctx.arc(lastPt.x + dirX * (nodeRadius + tailLen + 4), lastPt.y, 2.2, 0, TAU);
-          ctx.fill();
+          ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = '#e0a64b'; ctx.globalAlpha = resolved * 0.42;
+          ctx.beginPath(); ctx.arc(lastPt.x + dirX * (nodeRadius + tailLen + 4), lastPt.y, 2.2, 0, TAU); ctx.fill();
         }
 
-        // Traveling coherence pulse flowing cleanly 01 -> 09 once resolved
+        // Traveling coherence pulse
         if (resolved > 0.05) {
-          var pulsePos = ((t - 2.6) * 0.19) % 1;
+          var pulsePos = ((t - 3.70) * 0.16) % 1;
           if (pulsePos < 0) pulsePos += 1;
-          var trailSteps = 18;
           ctx.lineWidth = 2.0;
-          for (var p = 0; p < trailSteps; p++) {
-            var uA = pulsePos - (p / trailSteps) * 0.13;
-            var uB = pulsePos - ((p + 1) / trailSteps) * 0.13;
+          for (var p = 0; p < 18; p++) {
+            var uA = pulsePos - (p / 18) * 0.13, uB = pulsePos - ((p + 1) / 18) * 0.13;
             if (uB < 0) continue;
-            var ptA = sampleSpine(uA);
-            var ptB = sampleSpine(uB);
+            var ptA = sampleSpine(uA), ptB = sampleSpine(uB);
             ctx.strokeStyle = '#4fc3f7';
-            ctx.globalAlpha = resolved * (1 - p / trailSteps) * 0.65;
-            ctx.beginPath();
-            ctx.moveTo(ptA.x, ptA.y);
-            ctx.lineTo(ptB.x, ptB.y);
-            ctx.stroke();
+            ctx.globalAlpha = resolved * (1 - p / 18) * 0.65;
+            ctx.beginPath(); ctx.moveTo(ptA.x, ptA.y); ctx.lineTo(ptB.x, ptB.y); ctx.stroke();
           }
           var head = sampleSpine(pulsePos);
-          ctx.fillStyle = '#e8e6dd';
-          ctx.globalAlpha = resolved * 0.85;
-          ctx.beginPath();
-          ctx.arc(head.x, head.y, 2.4, 0, TAU);
-          ctx.fill();
+          ctx.fillStyle = '#e8e6dd'; ctx.globalAlpha = resolved * 0.85;
+          ctx.beginPath(); ctx.arc(head.x, head.y, 2.4, 0, TAU); ctx.fill();
         }
         ctx.restore();
       }
 
-      // 4. The 9 Lineage Nodes (flying from uncoupled ring seeds onto the spine, crystallizing in cascade)
+      // 4. 9 Lineage Nodes
       for (var n = 0; n < LINEAGE.length; n++) {
-        var item = LINEAGE[n];
-        var seed = nodeSeeds[n];
-        var target = nodePoints[n];
-
-        var nodeStart = 1.28 + n * 0.115;
-        var arrive = easeOutCubic(clamp((t - nodeStart) / 0.88, 0, 1));
-        var labelAlpha = smoothstep(nodeStart + 0.52, nodeStart + 1.02, t);
-
-        // Orbiting seed position before arriving on the spine
+        var item = LINEAGE[n], seed = nodeSeeds[n], target = nodePoints[n];
+        var nodeStart = 1.85 + n * 0.165;
+        var arrive = easeOutCubic(clamp((t - nodeStart) / 0.98, 0, 1));
+        var labelAlpha = smoothstep(nodeStart + 0.56, nodeStart + 1.10, t);
         var seedAng = seed.angle + t * seed.omega * (1 - lockPhase * 0.65);
-        var sx = cx + Math.cos(seedAng) * ringRadius * seed.radial;
-        var sy = cy + Math.sin(seedAng) * ringRadius * seed.radial;
-
-        var nx = lerp(sx, target.x, arrive);
-        var ny = lerp(sy, target.y, arrive);
-
-        var isHover = (n === hoveredIdx && resolved > 0.5);
+        var nx = lerp(cx + Math.cos(seedAng) * ringRadius * seed.radial, target.x, arrive);
+        var ny = lerp(cy + Math.sin(seedAng) * ringRadius * seed.radial, target.y, arrive);
+        var isHover = (n === hoveredNode && resolved > 0.5);
         var nr = lerp(4.2, nodeRadius, arrive) * (isHover ? 1.12 : 1.0);
 
-        // Soft accent halo (clean translucent ring, zero per-frame gradients)
         if (arrive > 0.25) {
-          ctx.save();
-          ctx.fillStyle = item.color;
-          ctx.globalAlpha = arrive * (isHover ? 0.16 : 0.065);
-          ctx.beginPath();
-          ctx.arc(nx, ny, nr * 1.42, 0, TAU);
-          ctx.fill();
-          ctx.restore();
+          ctx.save(); ctx.fillStyle = item.color; ctx.globalAlpha = arrive * (isHover ? 0.16 : 0.065);
+          ctx.beginPath(); ctx.arc(nx, ny, nr * 1.42, 0, TAU); ctx.fill(); ctx.restore();
         }
-
-        // Solid dark node disc (masks spine line cleanly underneath)
         ctx.save();
-        ctx.fillStyle = isHover ? '#1a1a2c' : '#10101b';
-        ctx.globalAlpha = lerp(0.5, 1.0, arrive);
-        ctx.beginPath();
-        ctx.arc(nx, ny, nr, 0, TAU);
-        ctx.fill();
-
-        // Crisp node ring stroke
-        ctx.strokeStyle = item.color;
-        ctx.lineWidth = isHover ? 1.9 : lerp(1.1, 1.35, arrive);
+        ctx.fillStyle = isHover ? '#1a1a2c' : '#10101b'; ctx.globalAlpha = lerp(0.5, 1.0, arrive);
+        ctx.beginPath(); ctx.arc(nx, ny, nr, 0, TAU); ctx.fill();
+        ctx.strokeStyle = item.color; ctx.lineWidth = isHover ? 1.9 : lerp(1.1, 1.35, arrive);
         ctx.globalAlpha = lerp(0.45, isHover ? 1.0 : 0.85, arrive);
-        ctx.beginPath();
-        ctx.arc(nx, ny, nr, 0, TAU);
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(nx, ny, nr, 0, TAU); ctx.stroke();
         ctx.restore();
 
-        // Geometric micro-glyph inside the node once crystallized
         if (arrive > 0.42) {
-          var glyphAlpha = smoothstep(0.42, 0.92, arrive);
-          drawGlyph(item.glyph, nx, ny, nr * 0.82, item.color, glyphAlpha, t, arrive);
+          drawIntroGlyph(ctx, item.glyph, nx, ny, nr * 0.82, item.color, smoothstep(0.42, 0.92, arrive), t, arrive);
         }
-
-        // Crisp number + short label beneath each node
         if (labelAlpha > 0.01) {
           ctx.save();
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'top';
-
-          var numY = ny + nr + (layoutMode === 'serpentine3' ? 7 : 10);
-          ctx.font = '500 ' + (layoutMode === 'serpentine3' ? 9 : 10) + 'px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-          ctx.fillStyle = item.color;
-          ctx.globalAlpha = labelAlpha * (isHover ? 1.0 : 0.78);
+          ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+          var numY = ny + nr + (introLayout === 'serpentine3' ? 7 : 10);
+          ctx.font = '400 ' + (introLayout === 'serpentine3' ? 9 : 10) + 'px "iA Writer Mono", ui-monospace, monospace';
+          ctx.fillStyle = item.color; ctx.globalAlpha = labelAlpha * (isHover ? 1.0 : 0.78);
           ctx.fillText(item.num, nx, numY);
-
-          var titleY = numY + (layoutMode === 'serpentine3' ? 12 : 14);
-          ctx.font = (isHover ? '500 ' : '400 ') + (layoutMode === 'serpentine3' ? 10.5 : 11.5) + 'px Inter, "Helvetica Neue", system-ui, -apple-system, sans-serif';
-          ctx.fillStyle = isHover ? '#ffffff' : '#e8e6dd';
-          ctx.globalAlpha = labelAlpha * (isHover ? 1.0 : 0.86);
+          var titleY = numY + (introLayout === 'serpentine3' ? 12 : 14);
+          ctx.font = (isHover ? '700 ' : '400 ') + (introLayout === 'serpentine3' ? 10.5 : 11.5) + 'px "iA Writer Quattro", system-ui, sans-serif';
+          ctx.fillStyle = isHover ? '#ffffff' : '#e8e6dd'; ctx.globalAlpha = labelAlpha * (isHover ? 1.0 : 0.86);
           ctx.fillText(item.short, nx, titleY);
           ctx.restore();
         }
       }
-
       ctx.restore();
 
-      // Update UI chrome classes synced to timeline
-      if (t >= 2.25) topEl.classList.add('is-visible');
-      else topEl.classList.remove('is-visible');
-
-      if (t >= 2.75) captionEl.classList.add('is-visible');
-      else captionEl.classList.remove('is-visible');
-
-      if (t >= 2.95) {
-        enterBtn.classList.add('is-visible');
-        skipHintEl.classList.add('is-hidden');
-      } else {
-        enterBtn.classList.remove('is-visible');
-        skipHintEl.classList.remove('is-hidden');
-      }
-
+      if (t >= 3.05) topEl.classList.add('is-visible'); else topEl.classList.remove('is-visible');
+      if (t >= 3.80) captionEl.classList.add('is-visible'); else captionEl.classList.remove('is-visible');
+      if (t >= 4.05) { enterBtn.classList.add('is-visible'); skipHintEl.classList.add('is-hidden'); }
+      else { enterBtn.classList.remove('is-visible'); skipHintEl.classList.remove('is-hidden'); }
       if (meterEl) {
-        var displayR = clamp(orderR, 0, 1);
-        var stateTag = t >= 2.95 ? ' · locked' : (t >= 1.25 ? ' · coupling' : ' · uncoupled');
-        meterEl.textContent = 'r = ' + displayR.toFixed(2) + stateTag;
+        var stateTag = t >= 3.80 ? ' · locked' : (t >= 1.20 ? ' · coupling' : ' · uncoupled');
+        meterEl.textContent = 'r = ' + clamp(orderR, 0, 1).toFixed(2) + stateTag;
       }
     }
 
-    function updateHover(clientX, clientY) {
-      pointerX = clientX;
-      pointerY = clientY;
-      var best = -1;
-      var bestD = nodeRadius + 16;
-      for (var i = 0; i < nodePoints.length; i++) {
-        var d = Math.hypot(nodePoints[i].x - clientX, nodePoints[i].y - clientY);
-        if (d < bestD) {
-          bestD = d;
-          best = i;
-        }
-      }
-      if (best !== hoveredIdx) {
-        hoveredIdx = best;
-        updateCaption();
-        if (isReducedMotion() && active && !leaving) {
-          renderFrame(simTime);
-        }
-      }
-    }
-
-    function tick(now) {
-      if (!active || leaving) {
-        rafId = null;
-        return;
-      }
-      if (!lastNow) lastNow = now;
-      var dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
-      lastNow = now;
-
-      // Sub-step Kuramoto integration for stability even on 30Hz throttled tabs
-      var steps = dt > 0.025 ? 2 : 1;
-      var subDt = dt / steps;
-      for (var s = 0; s < steps; s++) {
-        simTime += subDt;
-        stepKuramoto(subDt, simTime);
-      }
-
-      renderFrame(simTime);
-      rafId = window.requestAnimationFrame(tick);
+    function introTick(now) {
+      if (!introActive || introLeaving) { introRaf = null; return; }
+      if (!introLastNow) introLastNow = now;
+      var dt = Math.min(0.05, Math.max(0, (now - introLastNow) / 1000));
+      introLastNow = now;
+      var steps = dt > 0.025 ? 2 : 1, subDt = dt / steps;
+      for (var s = 0; s < steps; s++) { simTime += subDt; stepKuramoto(subDt, simTime); }
+      renderIntroFrame(simTime);
+      introRaf = window.requestAnimationFrame(introTick);
     }
 
     function startIntro() {
-      active = true;
-      entered = false;
-      leaving = false;
-      hoveredIdx = -1;
-      updateCaption();
+      stopTorusLoop();
+      introActive = true; introEntered = false; introLeaving = false; hoveredNode = -1;
+      updateIntroCaption();
       initOscillators();
-      resize();
-
+      resizeIntro();
       document.documentElement.classList.remove('intro-entering');
       document.documentElement.classList.add('intro-active');
       introEl.classList.remove('is-leaving');
       introEl.removeAttribute('aria-hidden');
 
       if (isReducedMotion()) {
-        // Jump straight to crisp resolved lineage state, 0% idle RAF
         simTime = 0;
-        var dt = 1 / 60;
-        for (var i = 0; i < 240; i++) {
-          simTime += dt;
-          stepKuramoto(dt, simTime);
-        }
-        renderFrame(simTime);
+        for (var i = 0; i < 300; i++) { simTime += 1 / 60; stepKuramoto(1 / 60, simTime); }
+        renderIntroFrame(simTime);
         return;
       }
-
-      simTime = 0;
-      lastNow = 0;
-      computeOrderParameter();
-      renderFrame(0);
-      if (rafId) window.cancelAnimationFrame(rafId);
-      rafId = window.requestAnimationFrame(tick);
+      simTime = 0; introLastNow = 0; computeOrderParameter(); renderIntroFrame(0);
+      if (introRaf) window.cancelAnimationFrame(introRaf);
+      introRaf = window.requestAnimationFrame(introTick);
     }
 
     function enterSite() {
-      if (!active || leaving) return;
-      leaving = true;
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-      try {
-        sessionStorage.setItem('kuramoto_entered', '1');
-      } catch (e) {}
+      if (!introActive || introLeaving) return;
+      introLeaving = true;
+      if (introRaf) { window.cancelAnimationFrame(introRaf); introRaf = null; }
+      try { sessionStorage.setItem('kuramoto_entered', '1'); } catch (e) {}
 
       introEl.classList.add('is-leaving');
       document.documentElement.classList.add('intro-entering');
+      if (!isListView()) startTorusLoop();
 
       var finish = function () {
-        active = false;
-        entered = true;
-        leaving = false;
-        document.documentElement.classList.remove('intro-active');
-        document.documentElement.classList.remove('intro-entering');
+        introActive = false; introEntered = true; introLeaving = false;
+        document.documentElement.classList.remove('intro-active', 'intro-entering');
         introEl.classList.remove('is-leaving');
         introEl.setAttribute('aria-hidden', 'true');
+        if (!isListView() && !torusRaf && !isReducedMotion()) startTorusLoop();
       };
-
-      if (isReducedMotion()) {
-        finish();
-      } else {
-        window.setTimeout(finish, 560);
-      }
+      if (isReducedMotion()) finish();
+      else window.setTimeout(finish, 560);
     }
 
-    // Interactions: click anywhere on intro stage or press Enter / Space
-    introEl.addEventListener('click', function () {
-      enterSite();
-    });
-    enterBtn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      enterSite();
-    });
+    introEl.addEventListener('click', enterSite);
+    enterBtn.addEventListener('click', function (e) { e.stopPropagation(); enterSite(); });
     introEl.addEventListener('pointermove', function (e) {
-      if (e.pointerType === 'mouse') {
-        updateHover(e.clientX, e.clientY);
+      if (e.pointerType !== 'mouse') return;
+      var best = -1, bestD = nodeRadius + 16;
+      for (var i = 0; i < nodePoints.length; i++) {
+        var d = Math.hypot(nodePoints[i].x - e.clientX, nodePoints[i].y - e.clientY);
+        if (d < bestD) { bestD = d; best = i; }
+      }
+      if (best !== hoveredNode) {
+        hoveredNode = best; updateIntroCaption();
+        if (isReducedMotion() && introActive) renderIntroFrame(simTime);
       }
     });
     introEl.addEventListener('pointerleave', function () {
-      if (hoveredIdx !== -1) {
-        hoveredIdx = -1;
-        updateCaption();
-      }
-    });
-    window.addEventListener('keydown', function (e) {
-      if (!active || leaving) return;
-      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
-        e.preventDefault();
-        enterSite();
-      }
+      if (hoveredNode !== -1) { hoveredNode = -1; updateIntroCaption(); }
     });
 
-    if (replayBtn) {
-      replayBtn.addEventListener('click', function () {
-        window.scrollTo(0, 0);
-        startIntro();
-      });
+    // ═════════════════════════════════════════════════════════════════
+    // PART 2: D2 3D TORUS+ SELECTOR GIZMO
+    // ═════════════════════════════════════════════════════════════════
+    var torusCanvas = document.getElementById('torus-canvas');
+    var tCtx = torusCanvas ? torusCanvas.getContext('2d') : null;
+    var specCard = document.getElementById('spec-card');
+    var specKicker = document.getElementById('spec-kicker');
+    var specTitle = document.getElementById('spec-title');
+    var specSub = document.getElementById('spec-sub');
+    var specOpen = document.getElementById('spec-open');
+    var scrubNodesEl = document.getElementById('scrub-nodes');
+    var mobileDotsEl = document.getElementById('spec-mobile-dots');
+
+    var TW = 0, TH = 0, TDPR = 1;
+    var torusRaf = null, torusLastNow = 0, torusTime = 0;
+    var activeIndex = 0;
+    try {
+      var savedSlice = parseInt(sessionStorage.getItem('kuramoto_slice'), 10);
+      if (!isNaN(savedSlice) && savedSlice >= 0 && savedSlice < LINEAGE.length) activeIndex = savedSlice;
+    } catch (e) {}
+
+    // Rotation state: rotPhi puts slice `idx` at front-bottom (phi = Math.PI * 0.5)
+    // Slice i sits at angle: rotPhi + (i / 9) * TAU
+    // So to put slice `idx` at Math.PI * 0.5, targetRotPhi = Math.PI * 0.5 - (idx / 9) * TAU
+    var rotPhi = Math.PI * 0.5 - (activeIndex / LINEAGE.length) * TAU;
+    var targetRotPhi = rotPhi;
+    var rotVel = 0;
+    var dragging = false, dragStartX = 0, dragLastX = 0, dragMoved = false;
+    var hoveredSlice = -1;
+    var sliceHitTargets = []; // updated each frame for exact 3D click/hover picking
+
+    function isListView() {
+      return document.documentElement.classList.contains('view-list');
     }
 
+    // Build scrubber + mobile dots DOM once
+    var scrubBtns = [], mobileDotBtns = [];
+    LINEAGE.forEach(function (it, idx) {
+      var sb = document.createElement('button');
+      sb.type = 'button';
+      sb.className = 'scrub-btn';
+      sb.setAttribute('role', 'tab');
+      sb.innerHTML = '<i class="scrub-dot" style="background:' + it.color + '"></i><span>' + it.num + '</span><span class="scrub-name">' + it.short + '</span>';
+      sb.addEventListener('click', function () { selectSlice(idx); });
+      scrubNodesEl.appendChild(sb);
+      scrubBtns.push(sb);
+
+      var md = document.createElement('button');
+      md.type = 'button';
+      md.style.background = it.color;
+      md.setAttribute('aria-label', it.num + ' ' + it.title);
+      md.addEventListener('click', function () { selectSlice(idx); });
+      mobileDotsEl.appendChild(md);
+      mobileDotBtns.push(md);
+    });
+
+    function syncSpecCard(idx) {
+      var it = LINEAGE[idx];
+      document.documentElement.style.setProperty('--active', it.color);
+      specKicker.textContent = 'SLICE ' + it.num + ' / 09 · ' + it.tag;
+      specTitle.textContent = it.title;
+      specSub.textContent = it.note;
+      specOpen.setAttribute('href', it.href);
+      for (var i = 0; i < LINEAGE.length; i++) {
+        scrubBtns[i].classList.toggle('is-active', i === idx);
+        scrubBtns[i].setAttribute('aria-selected', i === idx ? 'true' : 'false');
+        mobileDotBtns[i].classList.toggle('is-active', i === idx);
+      }
+      try { sessionStorage.setItem('kuramoto_slice', String(idx)); } catch (e) {}
+    }
+
+    function selectSlice(idx) {
+      idx = ((idx % LINEAGE.length) + LINEAGE.length) % LINEAGE.length;
+      activeIndex = idx;
+      var desired = Math.PI * 0.5 - (idx / LINEAGE.length) * TAU;
+      // Shortest angular path from current rotPhi to desired (mod TAU)
+      targetRotPhi = rotPhi + wrapAngle(desired - rotPhi);
+      rotVel = 0;
+      syncSpecCard(idx);
+      if (isReducedMotion()) {
+        rotPhi = targetRotPhi;
+        renderTorusFrame(torusTime);
+      }
+    }
+
+    function snapToNearestSlice() {
+      // Find which slice index is closest to front apex (phi = Math.PI * 0.5)
+      var bestIdx = 0, bestDist = Infinity;
+      for (var i = 0; i < LINEAGE.length; i++) {
+        var phi = rotPhi + (i / LINEAGE.length) * TAU;
+        var d = Math.abs(wrapAngle(phi - Math.PI * 0.5));
+        if (d < bestDist) { bestDist = d; bestIdx = i; }
+      }
+      selectSlice(bestIdx);
+    }
+
+    function resizeTorus() {
+      var vv = window.visualViewport;
+      TW = Math.round(vv ? vv.width : window.innerWidth);
+      TH = Math.round(vv ? vv.height : window.innerHeight);
+      var isTouchOrNarrow = TW < 900 || ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+      TDPR = Math.min(window.devicePixelRatio || 1, isTouchOrNarrow ? 1.5 : 2);
+      torusCanvas.width = Math.max(1, Math.round(TW * TDPR));
+      torusCanvas.height = Math.max(1, Math.round(TH * TDPR));
+      torusCanvas.style.width = TW + 'px';
+      torusCanvas.style.height = TH + 'px';
+    }
+
+    // 3D Torus+ projection helpers
+    function rotPoint(x, y, z, yaw, pitch) {
+      var cy = Math.cos(yaw), sy = Math.sin(yaw);
+      var x1 = x * cy + z * sy;
+      var z1 = -x * sy + z * cy;
+      var cp = Math.cos(pitch), sp = Math.sin(pitch);
+      var y2 = y * cp - z1 * sp;
+      var z2 = y * sp + z1 * cp;
+      return { x: x1, y: y2, z: z2 };
+    }
+    function project3D(p, cx, cy, scale, camDist) {
+      var f = camDist / (camDist - p.z);
+      return { x: cx + p.x * scale * f, y: cy + p.y * scale * f, z: p.z, f: f };
+    }
+
+    // Build live 2D cross-section geometry for each torus slice
+    function buildSliceGeometry(glyph, r, t, isLive) {
+      var strokes = [];
+      function circle(cu, cv, cr, segs) {
+        var pts = [];
+        for (var s = 0; s <= segs; s++) {
+          var a = (s / segs) * TAU;
+          pts.push([cu + Math.cos(a) * cr, cv + Math.sin(a) * cr]);
+        }
+        strokes.push(pts);
+      }
+
+      circle(0, 0, r, 44); // Outer Torus+ rim
+
+      if (glyph === 'pebbles') {
+        strokes.push([[-r * 0.72, r * 0.12], [r * 0.72, r * 0.12]]);
+        for (var i = 0; i < 5; i++) {
+          var x = ((i - 2) / 2.2) * r * 0.65;
+          var bob = isLive ? Math.sin(t * 1.6 + i * 0.7) * r * 0.035 : 0;
+          circle(x, -r * 0.14 + bob, r * 0.082, 12);
+          strokes.push([[x, r * 0.02], [x, r * 0.24]]);
+        }
+      } else if (glyph === 'limit') {
+        var bars = 5, bw = (r * 1.16) / bars, bx0 = -r * 0.58, baseY = r * 0.44;
+        var phase = isLive ? Math.sin(t * 1.2) * 0.06 : 0;
+        for (var j = 0; j < bars; j++) {
+          var u = (j + 0.5) / bars;
+          var h = (0.25 + (0.65 + phase) * Math.sin(u * Math.PI * 0.85)) * r * 0.86;
+          var xA = bx0 + j * bw + r * 0.03, xB = bx0 + (j + 1) * bw - r * 0.03;
+          strokes.push([[xA, baseY], [xA, baseY - h], [xB, baseY - h], [xB, baseY]]);
+        }
+        var curve = [];
+        for (var s = 0; s <= 18; s++) {
+          var su = s / 18;
+          curve.push([bx0 + su * r * 1.16, baseY - (0.25 + (0.65 + phase) * Math.sin(su * Math.PI * 0.85)) * r * 0.86]);
+        }
+        strokes.push(curve);
+      } else if (glyph === 'chaos') {
+        var a1 = isLive ? 0.42 + Math.sin(t * 1.35) * 0.34 : 0.42;
+        var a2 = isLive ? a1 + 0.72 + Math.cos(t * 2.05) * 0.48 : 1.18;
+        var l1 = r * 0.44, l2 = r * 0.42;
+        var p0 = [0, -r * 0.44];
+        var p1 = [Math.sin(a1) * l1, p0[1] + Math.cos(a1) * l1];
+        var p2 = [p1[0] + Math.sin(a2) * l2, p1[1] + Math.cos(a2) * l2];
+        strokes.push([p0, p1, p2]);
+        circle(p1[0], p1[1], r * 0.075, 10);
+        circle(p2[0], p2[1], r * 0.095, 10);
+        var arc = [];
+        for (var k = 0; k <= 14; k++) {
+          var tk = (isLive ? t : 0) - k * 0.09;
+          var ka1 = 0.42 + Math.sin(tk * 1.35) * 0.34;
+          var ka2 = ka1 + 0.72 + Math.cos(tk * 2.05) * 0.48;
+          arc.push([Math.sin(ka1) * l1 + Math.sin(ka2) * l2, p0[1] + Math.cos(ka1) * l1 + Math.cos(ka2) * l2]);
+        }
+        strokes.push(arc);
+      } else if (glyph === 'seed') {
+        var cr = r * 0.32, rot = isLive ? t * 0.16 : 0;
+        circle(0, 0, cr, 22);
+        for (var c = 0; c < 6; c++) {
+          var ang = rot + (c / 6) * TAU;
+          circle(Math.cos(ang) * cr, Math.sin(ang) * cr, cr, 22);
+        }
+      } else if (glyph === 'kuramoto') {
+        var ca = isLive ? -0.38 + Math.sin(t * 0.75) * 0.42 : -0.38;
+        circle(0, 0, r * 0.64, 32);
+        circle(0, 0, r * 0.30, 22);
+        var arc2 = [];
+        for (var a = 0; a <= 14; a++) {
+          var ang2 = ca - 0.56 + (a / 14) * 1.12;
+          arc2.push([Math.cos(ang2) * r * 0.64, Math.sin(ang2) * r * 0.64]);
+        }
+        strokes.push(arc2);
+        [-0.42, -0.14, 0.14, 0.42].forEach(function (off) {
+          circle(Math.cos(ca + off) * r * 0.64, Math.sin(ca + off) * r * 0.64, r * 0.088, 10);
+        });
+        strokes.push([[0, 0], [Math.cos(ca) * r * 0.60, Math.sin(ca) * r * 0.60]]);
+      } else if (glyph === 'sphere') {
+        var pa = isLive ? t * 0.95 : 0.45;
+        circle(0, 0, r * 0.64, 28);
+        var eq = [], mer = [];
+        for (var e = 0; e <= 22; e++) {
+          var ea = (e / 22) * TAU;
+          eq.push([Math.cos(ea) * r * 0.64, Math.sin(ea) * r * 0.24]);
+          mer.push([Math.cos(ea) * r * 0.28, Math.sin(ea) * r * 0.64]);
+        }
+        strokes.push(eq); strokes.push(mer);
+        circle(Math.cos(pa) * r * 0.64, Math.sin(pa) * r * 0.24, r * 0.085, 10);
+      } else if (glyph === 'torus') {
+        var phaseT = isLive ? t * 0.65 : 1.2;
+        circle(0, 0, r * 0.68, 28);
+        circle(0, 0, r * 0.28, 20);
+        var wind = [];
+        for (var w = 0; w <= 32; w++) {
+          var wu = (w / 32) * TAU;
+          var wr = r * (0.48 + 0.14 * Math.cos(wu * 3 + phaseT));
+          wind.push([Math.cos(wu) * wr, Math.sin(wu) * wr]);
+        }
+        strokes.push(wind);
+      } else if (glyph === 'josephson') {
+        var wave = [];
+        for (var jw = 0; jw <= 24; jw++) {
+          var ju = jw / 24;
+          wave.push([(-0.68 + ju * 1.36) * r, (ju - 0.5) * r * 0.45 + Math.sin(ju * TAU * 1.75) * r * 0.20]);
+        }
+        strokes.push(wave);
+        var bu = isLive ? 0.52 + Math.sin(t * 1.5) * 0.18 : 0.58;
+        circle((-0.68 + bu * 1.36) * r, (bu - 0.5) * r * 0.45 + Math.sin(bu * TAU * 1.75) * r * 0.20 - r * 0.11, r * 0.095, 10);
+      } else if (glyph === 'riemann') {
+        strokes.push([[0, -r * 0.72], [0, r * 0.72]]);
+        strokes.push([[-r * 0.34, -r * 0.62], [-r * 0.34, r * 0.62]]);
+        strokes.push([[r * 0.34, -r * 0.62], [r * 0.34, r * 0.62]]);
+        [-0.42, -0.16, 0.12, 0.38].forEach(function (zy, zIdx) {
+          var zr = r * (0.082 + (isLive ? Math.sin(t * 1.9 + zIdx) * 0.015 : 0));
+          circle(0, zy * r, zr, 10);
+        });
+      }
+      return strokes;
+    }
+
+    function renderTorusFrame(t) {
+      if (!tCtx) return;
+      var ctx = tCtx;
+      ctx.save();
+      ctx.setTransform(TDPR, 0, 0, TDPR, 0, 0);
+      ctx.fillStyle = '#0a0a0f';
+      ctx.fillRect(0, 0, TW, TH);
+
+      var isNarrow = TW <= 680;
+      var cardRect = specCard ? specCard.getBoundingClientRect() : { top: TH - 180 };
+      var topClear = isNarrow ? 64 : 88;
+      var availH = Math.max(220, cardRect.top - topClear);
+
+      var cx = TW * 0.5;
+      var cy = topClear + availH * (isNarrow ? 0.41 : 0.375);
+      var scale = isNarrow
+        ? Math.min(TW * 0.155, availH * 0.182)
+        : Math.min(TW * 0.092, availH * 0.152);
+      scale = clamp(scale, 38, isNarrow ? 82 : 76);
+
+      var camDist = isNarrow ? 8.9 : 9.8;
+      var yaw = 0;
+      var pitch = isNarrow ? -0.60 : -0.58;
+      var rMaj = isNarrow ? 1.96 : 2.16;
+      var rMin = isNarrow ? 0.66 : 0.71;
+      var maxExtract = isNarrow ? 0.64 : 0.60;
+
+      // Subtle polar backdrop coordinate rings
+      ctx.save();
+      ctx.strokeStyle = '#191928';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(cx, cy, scale * (rMaj + rMin) * 1.09, 0, TAU); ctx.stroke();
+      ctx.setLineDash([2, 6]);
+      ctx.beginPath(); ctx.arc(cx, cy, scale * (rMaj - rMin) * 0.86, 0, TAU); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // 1. Longitudinal guide rails tying the torus tube together
+      ctx.save();
+      [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5].forEach(function (theta) {
+        var u = Math.cos(theta) * rMin, v = Math.sin(theta) * rMin;
+        ctx.beginPath();
+        for (var s = 0; s <= 84; s++) {
+          var phi = (s / 84) * TAU;
+          var rr = rMaj + u;
+          var pr = project3D(rotPoint(rr * Math.cos(phi), v, rr * Math.sin(phi), yaw, pitch), cx, cy, scale, camDist);
+          if (s === 0) ctx.moveTo(pr.x, pr.y); else ctx.lineTo(pr.x, pr.y);
+        }
+        ctx.strokeStyle = 'rgba(72, 74, 108, 0.22)';
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // 2. Collect all 36 slices (9 major + 27 fine ribs) for painter's sort
+      var totalRibs = 36;
+      var sliceItems = [];
+      for (var m = 0; m < totalRibs; m++) {
+        var isMajor = (m % 4 === 0);
+        var majorIdx = isMajor ? (m / 4) : -1;
+        var phi = rotPhi + (m / totalRibs) * TAU;
+        var angFromFront = Math.abs(wrapAngle(phi - Math.PI * 0.5));
+
+        // Continuous smooth extraction & face-on hinge as a major slice passes front apex!
+        var extractAmt = isMajor ? smoothstep(0.46, 0.04, angFromFront) : 0;
+        var radialShift = extractAmt * maxExtract;
+        var sliceR = isMajor ? lerp(rMin * 1.02, rMin * 1.24, extractAmt) : rMin * 0.96;
+        var yLift = extractAmt * 0.22;
+
+        var cRad = rMaj + radialShift;
+        var center3 = rotPoint(cRad * Math.cos(phi), yLift, cRad * Math.sin(phi), yaw, pitch);
+        sliceItems.push({
+          isMajor: isMajor,
+          majorIdx: majorIdx,
+          phi: phi,
+          extractAmt: extractAmt,
+          radialShift: radialShift,
+          sliceR: sliceR,
+          yLift: yLift,
+          center3: center3,
+          depth: center3.z
+        });
+      }
+
+      sliceItems.sort(function (a, b) { return a.depth - b.depth; });
+
+      sliceHitTargets = [];
+      var leadEdge = null, leadColor = LINEAGE[activeIndex].color, leadAlpha = 0;
+
+      sliceItems.forEach(function (sl) {
+        var cph = Math.cos(sl.phi), sph = Math.sin(sl.phi);
+        var depthNorm = clamp((sl.depth + 3.2) / 6.4, 0, 1);
+
+        if (!sl.isMajor) {
+          ctx.save();
+          ctx.beginPath();
+          for (var s = 0; s <= 32; s++) {
+            var a = (s / 32) * TAU;
+            var rr = rMaj + Math.cos(a) * sl.sliceR;
+            var pr = project3D(rotPoint(rr * cph, Math.sin(a) * sl.sliceR, rr * sph, yaw, pitch), cx, cy, scale, camDist);
+            if (s === 0) ctx.moveTo(pr.x, pr.y); else ctx.lineTo(pr.x, pr.y);
+          }
+          ctx.strokeStyle = '#3c4060';
+          ctx.globalAlpha = 0.11 + depthNorm * 0.21;
+          ctx.lineWidth = 0.85;
+          ctx.stroke();
+          ctx.restore();
+          return;
+        }
+
+        var item = LINEAGE[sl.majorIdx];
+        var isHover = (sl.majorIdx === hoveredSlice);
+        var ex = sl.extractAmt;
+        var cx3 = (rMaj + sl.radialShift) * cph;
+        var cz3 = (rMaj + sl.radialShift) * sph;
+        var cy3 = sl.yLift;
+
+        // Smooth interpolation from radial slice orientation -> face-on specimen disc!
+        function slicePt3D(u, v) {
+          var radX = cx3 + u * cph;
+          var radY = cy3 + v;
+          var radZ = cz3 + u * sph;
+
+          var faceX = cx3 + u;
+          var faceY = cy3 + v * 0.96;
+          var faceZ = cz3 + v * 0.22;
+
+          return rotPoint(
+            lerp(radX, faceX, ex),
+            lerp(radY, faceY, ex),
+            lerp(radZ, faceZ, ex),
+            yaw, pitch
+          );
+        }
+
+        var centerScreen = project3D(slicePt3D(0, 0), cx, cy, scale, camDist);
+        var approxRadiusPx = sl.sliceR * scale * centerScreen.f;
+        sliceHitTargets.push({
+          idx: sl.majorIdx,
+          x: centerScreen.x,
+          y: centerScreen.y,
+          r: Math.max(24, approxRadiusPx * (0.72 + ex * 0.34)),
+          z: sl.depth,
+          extracted: ex > 0.65
+        });
+
+        // Extraction ghost slot + dashed rail when pulling out of torus
+        if (ex > 0.04) {
+          var homeScreen = project3D(rotPoint(rMaj * cph, 0, rMaj * sph, yaw, pitch), cx, cy, scale, camDist);
+          ctx.save();
+          ctx.setLineDash([3, 4]);
+          ctx.strokeStyle = item.color;
+          ctx.lineWidth = 1.15;
+          ctx.globalAlpha = ex * 0.52;
+          ctx.beginPath(); ctx.moveTo(homeScreen.x, homeScreen.y); ctx.lineTo(centerScreen.x, centerScreen.y); ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.beginPath();
+          for (var g = 0; g <= 32; g++) {
+            var ga = (g / 32) * TAU;
+            var grr = rMaj + Math.cos(ga) * rMin;
+            var gpr = project3D(rotPoint(grr * cph, Math.sin(ga) * rMin, grr * sph, yaw, pitch), cx, cy, scale, camDist);
+            if (g === 0) ctx.moveTo(gpr.x, gpr.y); else ctx.lineTo(gpr.x, gpr.y);
+          }
+          ctx.strokeStyle = item.color; ctx.globalAlpha = ex * 0.30; ctx.lineWidth = 1.05; ctx.stroke();
+
+          // Warm outer halo ring around extracted slice
+          ctx.beginPath();
+          for (var h = 0; h <= 44; h++) {
+            var ha = (h / 44) * TAU;
+            var hpr = project3D(slicePt3D(Math.cos(ha) * sl.sliceR * 1.13, Math.sin(ha) * sl.sliceR * 1.13), cx, cy, scale, camDist);
+            if (h === 0) ctx.moveTo(hpr.x, hpr.y); else ctx.lineTo(hpr.x, hpr.y);
+          }
+          ctx.strokeStyle = item.color; ctx.globalAlpha = ex * 0.24; ctx.lineWidth = 5.5; ctx.stroke();
+          ctx.restore();
+        }
+
+        // Translucent dark disc backing so front slices read crisply
+        ctx.save();
+        ctx.beginPath();
+        for (var d = 0; d <= 40; d++) {
+          var da = (d / 40) * TAU;
+          var dpr = project3D(slicePt3D(Math.cos(da) * sl.sliceR, Math.sin(da) * sl.sliceR), cx, cy, scale, camDist);
+          if (d === 0) ctx.moveTo(dpr.x, dpr.y); else ctx.lineTo(dpr.x, dpr.y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = ex > 0.35 ? '#131320' : '#0d0d16';
+        ctx.globalAlpha = lerp(0.32 + depthNorm * 0.34, 0.92, ex);
+        ctx.fill();
+
+        // Cross-section geometry strokes
+        var strokes = buildSliceGeometry(item.glyph, sl.sliceR, t, ex > 0.45 && !isReducedMotion());
+        for (var pIdx = 0; pIdx < strokes.length; pIdx++) {
+          var poly = strokes[pIdx];
+          ctx.beginPath();
+          for (var k = 0; k < poly.length; k++) {
+            var ppr = project3D(slicePt3D(poly[k][0], poly[k][1]), cx, cy, scale, camDist);
+            if (k === 0) ctx.moveTo(ppr.x, ppr.y); else ctx.lineTo(ppr.x, ppr.y);
+          }
+          ctx.strokeStyle = item.color;
+          var rimBase = (pIdx === 0 ? 0.38 : 0.24) + depthNorm * (pIdx === 0 ? 0.48 : 0.36);
+          if (isHover && ex < 0.5) rimBase = Math.min(1, rimBase + 0.26);
+          ctx.globalAlpha = lerp(rimBase, pIdx === 0 ? 1.0 : 0.92, ex);
+          ctx.lineWidth = lerp(pIdx === 0 ? (isHover ? 1.85 : 1.35) : 0.95, pIdx === 0 ? 2.2 : 1.45, ex);
+          ctx.stroke();
+        }
+
+        // Orbiting index number
+        var tagRad = project3D(rotPoint((rMaj + sl.radialShift + sl.sliceR + 0.26) * cph, cy3, (rMaj + sl.radialShift + sl.sliceR + 0.26) * sph, yaw, pitch), cx, cy, scale, camDist);
+        var tagFace = project3D(slicePt3D(0, -sl.sliceR - 0.24), cx, cy, scale, camDist);
+        var tagX = lerp(tagRad.x, tagFace.x, ex);
+        var tagY = lerp(tagRad.y, tagFace.y, ex);
+        ctx.font = (ex > 0.5 ? '700 11px' : '400 9.5px') + ' "iA Writer Mono", ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = item.color;
+        ctx.globalAlpha = lerp(0.28 + depthNorm * 0.54 + (isHover ? 0.2 : 0), 1.0, ex);
+        ctx.fillText(item.num, tagX, tagY);
+        ctx.restore();
+
+        if (ex > leadAlpha) {
+          leadAlpha = ex;
+          leadColor = item.color;
+          leadEdge = project3D(slicePt3D(0, sl.sliceR), cx, cy, scale, camDist);
+        }
+      });
+
+      // 3. Crisp vertical leader line from extracted front slice down to specimen card
+      if (leadEdge && leadAlpha > 0.15 && specCard) {
+        var cardTopY = cardRect.top;
+        var startY = leadEdge.y + 6;
+        if (cardTopY > startY + 8) {
+          ctx.save();
+          ctx.strokeStyle = leadColor;
+          ctx.lineWidth = 1.1;
+          ctx.globalAlpha = leadAlpha * 0.62;
+          ctx.beginPath();
+          ctx.moveTo(leadEdge.x, startY);
+          ctx.lineTo(TW * 0.5, cardTopY);
+          ctx.stroke();
+
+          ctx.fillStyle = leadColor;
+          ctx.globalAlpha = leadAlpha * 0.95;
+          ctx.beginPath();
+          ctx.arc(leadEdge.x, startY, 2.8, 0, TAU);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function torusTick(now) {
+      if ((introActive && !introLeaving) || isListView()) { torusRaf = null; return; }
+      if (!torusLastNow) torusLastNow = now;
+      var dt = Math.min(0.05, Math.max(0, (now - torusLastNow) / 1000));
+      torusLastNow = now;
+      torusTime += dt;
+
+      if (!dragging) {
+        if (Math.abs(rotVel) > 0.04) {
+          rotPhi += rotVel * dt;
+          rotVel *= Math.pow(0.045, dt);
+          if (Math.abs(rotVel) <= 0.08) {
+            rotVel = 0;
+            snapToNearestSlice();
+          }
+        } else {
+          // Smooth spring-damped glide onto targetRotPhi
+          var diff = targetRotPhi - rotPhi;
+          if (Math.abs(diff) > 0.0005) {
+            rotPhi += diff * (1 - Math.exp(-10.5 * dt));
+          } else {
+            rotPhi = targetRotPhi;
+          }
+        }
+      }
+
+      // Update active card live as torus passes slice boundaries during drag/spin
+      var frontIdx = activeIndex, bestD = Infinity;
+      for (var i = 0; i < LINEAGE.length; i++) {
+        var d = Math.abs(wrapAngle(rotPhi + (i / LINEAGE.length) * TAU - Math.PI * 0.5));
+        if (d < bestD) { bestD = d; frontIdx = i; }
+      }
+      if (frontIdx !== activeIndex) {
+        activeIndex = frontIdx;
+        syncSpecCard(activeIndex);
+      }
+
+      renderTorusFrame(torusTime);
+      if (!isReducedMotion()) {
+        torusRaf = window.requestAnimationFrame(torusTick);
+      } else {
+        torusRaf = null;
+      }
+    }
+
+    function startTorusLoop() {
+      resizeTorus();
+      syncSpecCard(activeIndex);
+      torusLastNow = 0;
+      renderTorusFrame(torusTime);
+      if (isReducedMotion()) return;
+      if (torusRaf) window.cancelAnimationFrame(torusRaf);
+      torusRaf = window.requestAnimationFrame(torusTick);
+    }
+
+    function stopTorusLoop() {
+      if (torusRaf) { window.cancelAnimationFrame(torusRaf); torusRaf = null; }
+    }
+
+    function pickSliceAt(clientX, clientY) {
+      // Check front-most slices first
+      var best = null;
+      for (var i = sliceHitTargets.length - 1; i >= 0; i--) {
+        var t = sliceHitTargets[i];
+        if (Math.hypot(clientX - t.x, clientY - t.y) <= t.r) {
+          if (!best || t.z > best.z) best = t;
+        }
+      }
+      return best;
+    }
+
+    // Pointer / Touch drag + click on 3D Torus
+    torusCanvas.addEventListener('pointerdown', function (e) {
+      dragging = true;
+      dragMoved = false;
+      dragStartX = dragLastX = e.clientX;
+      rotVel = 0;
+      torusCanvas.classList.add('is-dragging');
+      if (torusCanvas.setPointerCapture) torusCanvas.setPointerCapture(e.pointerId);
+    });
+    torusCanvas.addEventListener('pointermove', function (e) {
+      if (dragging) {
+        var dx = e.clientX - dragLastX;
+        if (Math.abs(e.clientX - dragStartX) > 6) dragMoved = true;
+        var sens = TW <= 680 ? 0.0085 : 0.0055;
+        rotPhi += dx * sens;
+        targetRotPhi = rotPhi;
+        rotVel = clamp(dx * sens * 48, -6, 6);
+        dragLastX = e.clientX;
+        if (isReducedMotion()) renderTorusFrame(torusTime);
+      } else if (e.pointerType === 'mouse') {
+        var hit = pickSliceAt(e.clientX, e.clientY);
+        var nextHover = hit ? hit.idx : -1;
+        if (nextHover !== hoveredSlice) {
+          hoveredSlice = nextHover;
+          torusCanvas.classList.toggle('is-hover-slice', hoveredSlice !== -1);
+          if (isReducedMotion()) renderTorusFrame(torusTime);
+        }
+      }
+    });
+    function finishDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      torusCanvas.classList.remove('is-dragging');
+      if (!dragMoved && e) {
+        var hit = pickSliceAt(e.clientX, e.clientY);
+        if (hit) {
+          if (hit.idx === activeIndex && hit.extracted) {
+            window.location.href = LINEAGE[activeIndex].href;
+          } else {
+            selectSlice(hit.idx);
+          }
+          return;
+        }
+      }
+      if (Math.abs(rotVel) < 0.35) {
+        rotVel = 0;
+        snapToNearestSlice();
+      }
+    }
+    torusCanvas.addEventListener('pointerup', finishDrag);
+    torusCanvas.addEventListener('pointercancel', function () {
+      dragging = false; torusCanvas.classList.remove('is-dragging'); snapToNearestSlice();
+    });
+
+    // Mouse wheel spins 1 slice per crisp notch
+    var wheelAccum = 0;
+    torusCanvas.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      var delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      wheelAccum += delta;
+      if (Math.abs(wheelAccum) >= 34) {
+        selectSlice(activeIndex + (wheelAccum > 0 ? 1 : -1));
+        wheelAccum = 0;
+      }
+    }, { passive: false });
+
+    // Keyboard navigation (Enter on intro, Left/Right/Enter on Torus)
+    window.addEventListener('keydown', function (e) {
+      if (introActive && !introLeaving) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
+          e.preventDefault();
+          enterSite();
+        }
+        return;
+      }
+      if (!isListView()) {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          e.preventDefault(); selectSlice(activeIndex + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          e.preventDefault(); selectSlice(activeIndex - 1);
+        } else if (e.key === 'Enter' && document.activeElement === document.body) {
+          window.location.href = LINEAGE[activeIndex].href;
+        }
+      }
+    });
+
+    // View mode switching (Torus <-> List Matrix) & Replay buttons
+    function setViewMode(mode) {
+      if (mode === 'list') {
+        document.documentElement.classList.add('view-list');
+        stopTorusLoop();
+      } else {
+        document.documentElement.classList.remove('view-list');
+        window.scrollTo(0, 0);
+        if (!introActive) startTorusLoop();
+      }
+    }
+    document.getElementById('btn-list-view').addEventListener('click', function () { setViewMode('list'); });
+    document.getElementById('btn-torus-view').addEventListener('click', function () { setViewMode('torus'); });
+    document.getElementById('replay-torus').addEventListener('click', function () { startIntro(); });
+    document.getElementById('replay-list').addEventListener('click', function () {
+      setViewMode('torus');
+      startIntro();
+    });
+
     function onViewportResize() {
-      if (!active) return;
-      resize();
-      renderFrame(simTime);
+      if (introActive) { resizeIntro(); renderIntroFrame(simTime); }
+      if (!introActive && !isListView()) { resizeTorus(); renderTorusFrame(torusTime); }
     }
     window.addEventListener('resize', onViewportResize);
     window.addEventListener('orientationchange', onViewportResize);
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', onViewportResize);
-    }
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', onViewportResize);
 
-    // Deterministic verification hook
+    // Deterministic verification hooks
     window.__kuramotoIntro = {
-      seek: function (targetSeconds) {
-        if (!active) startIntro();
-        if (rafId) {
-          window.cancelAnimationFrame(rafId);
-          rafId = null;
-        }
-        initOscillators();
-        resize();
-        simTime = 0;
-        var dt = 1 / 60;
-        var steps = Math.max(0, Math.round(targetSeconds / dt));
-        for (var i = 0; i < steps; i++) {
-          simTime += dt;
-          stepKuramoto(dt, simTime);
-        }
-        computeOrderParameter();
-        renderFrame(simTime);
+      seek: function (sec) {
+        if (!introActive) startIntro();
+        if (introRaf) { window.cancelAnimationFrame(introRaf); introRaf = null; }
+        initOscillators(); resizeIntro(); simTime = 0;
+        var steps = Math.max(0, Math.round(sec * 60));
+        for (var i = 0; i < steps; i++) { simTime += 1 / 60; stepKuramoto(1 / 60, simTime); }
+        computeOrderParameter(); renderIntroFrame(simTime);
         return this.getState();
       },
-      hoverNode: function (idx) {
-        hoveredIdx = idx;
-        updateCaption();
-        renderFrame(simTime);
-      },
-      enter: function () { enterSite(); },
-      replay: function () { startIntro(); },
+      hoverNode: function (idx) { hoveredNode = idx; updateIntroCaption(); renderIntroFrame(simTime); },
+      enter: enterSite,
+      replay: startIntro,
       getState: function () {
         return {
-          active: active,
-          entered: entered,
-          leaving: leaving,
-          t: Number(simTime.toFixed(3)),
-          orderR: Number(orderR.toFixed(3)),
-          layout: layoutMode,
-          width: W,
-          height: H,
-          dpr: DPR,
-          nodeCount: nodePoints.length,
-          rafRunning: rafId !== null
+          active: introActive, entered: introEntered, t: Number(simTime.toFixed(3)),
+          orderR: Number(orderR.toFixed(3)), layout: introLayout,
+          width: IW, height: IH, dpr: IDPR, rafRunning: introRaf !== null
         };
       }
     };
 
-    if (active) {
+    window.__kuramotoTorus = {
+      select: function (idx) {
+        selectSlice(idx);
+        rotPhi = targetRotPhi;
+        resizeTorus();
+        renderTorusFrame(torusTime);
+        return this.getState();
+      },
+      setView: function (mode) { setViewMode(mode); return this.getState(); },
+      getState: function () {
+        return {
+          view: isListView() ? 'list' : 'torus',
+          activeIndex: activeIndex,
+          activeTitle: LINEAGE[activeIndex].title,
+          activeHref: LINEAGE[activeIndex].href,
+          width: TW, height: TH, dpr: TDPR,
+          rafRunning: torusRaf !== null
+        };
+      }
+    };
+
+    // Boot
+    if (introActive) {
       startIntro();
     } else {
       introEl.setAttribute('aria-hidden', 'true');
+      if (!isListView()) startTorusLoop();
     }
   })();
   </script>
