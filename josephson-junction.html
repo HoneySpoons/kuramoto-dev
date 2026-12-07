@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="josephson-junction" data-study="08">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -122,8 +122,10 @@ button.action.on { background: #0c1e30; color: var(--blue); border-color: #1e4a6
   button.action { padding: 9px 12px; }
 }
 </style>
+<link rel="stylesheet" href="/kuramoto.css">
 </head>
 <body>
+<a class="k-home" href="/" aria-label="Return to kuramoto.dev"><i class="bk tl" aria-hidden="true"></i><i class="bk br" aria-hidden="true"></i><span class="k-home-arr" aria-hidden="true">←</span><span class="k-home-brand">kuramoto.dev</span><span class="k-home-sep" aria-hidden="true">/</span><span class="k-home-dot" aria-hidden="true"></span><span class="k-home-num">08</span></a>
 <div id="canvas-area">
   <canvas id="cvs"></canvas>
   <div id="regime" role="status" aria-live="polite">
@@ -328,7 +330,7 @@ button.action.on { background: #0c1e30; color: var(--blue); border-color: #1e4a6
 
 <script>
 // ── Constants ──────────────────────────────────────────────────────────
-const BG = '#0e0e12', TAU = Math.PI * 2;
+const BG = '#0a0a0f', TAU = Math.PI * 2;
 const TIME_SCALE = 1.6;     // dimensionless time units per real second at speed 1 (time unit = ħ/2eI0R)
 const V_WIN = 10;           // box-average window for ⟨V⟩ and P, in time units (exact mean of dδ/dt over the window)
 
