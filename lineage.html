@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="lineage" data-study="01">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -9,9 +9,6 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#0a0a0f">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..600;1,6..72,200..600&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; overflow: hidden; }
@@ -273,8 +270,10 @@ body.drawer-open #drawer { transform: translateX(0); }
 }
 @media (prefers-reduced-motion: reduce) { #matrix, #matrix i { animation: none; } }
 </style>
+<link rel="stylesheet" href="/kuramoto.css">
 </head>
 <body>
+<a class="k-home" href="/" aria-label="Return to kuramoto.dev"><i class="bk tl" aria-hidden="true"></i><i class="bk br" aria-hidden="true"></i><span class="k-home-arr" aria-hidden="true">←</span><span class="k-home-brand">kuramoto.dev</span><span class="k-home-sep" aria-hidden="true">/</span><span class="k-home-dot" aria-hidden="true"></span><span class="k-home-num">01</span></a>
 
 <div id="stage">
   <canvas id="cv"></canvas>
@@ -981,7 +980,7 @@ function drawDamage(g, X, Y, now, mode) {
     g.globalAlpha = br; g.lineWidth = 2.3;
     g.beginPath(); g.moveTo(x - 1, Y - 12); g.lineTo(x + 2, Y + 12); g.stroke();
     g.restore();
-    g.fillStyle = '#ff8a80'; g.font = '9px "JetBrains Mono", monospace'; g.textAlign = 'center';
+    g.fillStyle = '#ff8a80'; g.font = '9px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
     g.globalAlpha = .85; g.fillText(d.label, x, Y + BAND.damage); g.globalAlpha = 1;
   });
 }
@@ -993,7 +992,7 @@ function drawDamage(g, X, Y, now, mode) {
 function knock(g, w, str, x, y) {
   var f = g.font, mw = g.measureText(str).width, maxW = w - 68;
   if (mw > maxW) g.font = f.replace(/([\d.]+)px/, function (_, px) { return Math.max(8, px * maxW / mw).toFixed(1) + 'px'; });
-  g.save(); g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#0e0e12';
+  g.save(); g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#0a0a0f';
   g.strokeText(str, x, y); g.restore();
   g.fillText(str, x, y);
   g.font = f;
@@ -1161,14 +1160,14 @@ function drawRung(now) {
         else { g.moveTo(px2, ROW.tally - 13); g.lineTo(px2, ROW.tally + 13); }
         g.stroke(); g.globalAlpha = 1;
       }
-      g.fillStyle = '#ffca28'; g.font = '13px "JetBrains Mono", monospace'; g.textAlign = 'center';
+      g.fillStyle = '#ffca28'; g.font = '13px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
       g.fillText(String(idx + 1), SX(idx), ROW.tally - 26);
-      g.fillStyle = '#7a6a3a'; g.font = '10px "JetBrains Mono", monospace';
+      g.fillStyle = '#7a6a3a'; g.font = '10px "iA Writer Mono", ui-monospace, monospace';
       g.fillText('how many? count them again', w / 2, Y + B.note + 22);
     } else {
       // rung 0's caption sits a step lower than the shared note band: the three
       // rows already reach down to the tallies, and the line needs the air
-      g.font = '10px "JetBrains Mono", monospace'; g.textAlign = 'center';
+      g.font = '10px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
       if (st.tallies) {
         g.fillStyle = '#55556a';
         g.fillText('a mark for every sheep, pebbles or no pebbles', w / 2, Y + B.note + 22);
@@ -1232,11 +1231,11 @@ function drawRung(now) {
         if (r !== 1 && mv > 0) {
           g.globalAlpha = av * mv;
           if (v > 0 && v <= nanFront) {
-            g.fillStyle = '#8a4a48'; g.font = '9px "JetBrains Mono", monospace'; g.textAlign = 'center';
+            g.fillStyle = '#8a4a48'; g.font = '9px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
             g.fillText('NaN', x, Y + B.ticks);
           } else {
             g.fillStyle = isZero ? '#4fc3f7' : '#5a5a72';
-            g.font = '11px "JetBrains Mono", monospace'; g.textAlign = 'center';
+            g.font = '11px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
             g.fillText(String(v), x, Y + B.ticks);
           }
           g.globalAlpha = av;
@@ -1267,7 +1266,7 @@ function drawRung(now) {
       });
       if (!st.numMorph) {
         g.globalAlpha = ease * (fresh ? clamp((age - 980) / 420, 0, 1) : 1);
-        g.fillStyle = asking ? '#ffca28' : '#4a7d96'; g.font = '9px "JetBrains Mono", monospace'; g.textAlign = 'center';
+        g.fillStyle = asking ? '#ffca28' : '#4a7d96'; g.font = '9px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
         g.fillText(asking ? 'what do we call this thing?' : 'a mark for the empty place', clamp(X(0), 82, w - 82), Y + B.tag);
       }
       g.globalAlpha = 1; g.lineWidth = 1;
@@ -1279,7 +1278,7 @@ function drawRung(now) {
       g.globalAlpha = 1;
     }
     if (st.numMorph) {
-      g.textAlign = 'center'; g.font = '10px "JetBrains Mono", monospace';
+      g.textAlign = 'center'; g.font = '10px "iA Writer Mono", ui-monospace, monospace';
       g.globalAlpha = clamp((age - 700) / 500, 0, 1);
       g.fillStyle = '#4a7d96';
       g.fillText('ten signs out of india · one of them for nothing at all', w / 2, Y + B.note);
@@ -1291,7 +1290,7 @@ function drawRung(now) {
     // the name "number" off everything it touches.
     if (st.nanFlow) {
       var nRy = Math.max(Y - 116, capBottom() + 16);
-      g.font = '15px "JetBrains Mono", monospace';
+      g.font = '15px "iA Writer Mono", ui-monospace, monospace';
       var nSeg = function (parts, ry2, al) {
         var tot = 0, i2, ws = [];
         for (i2 = 0; i2 < parts.length; i2++) { ws[i2] = g.measureText(parts[i2][0]).width; tot += ws[i2]; }
@@ -1324,11 +1323,11 @@ function drawRung(now) {
         g.beginPath(); g.moveTo(X(0), Y); g.lineTo(nfx, Y); g.stroke(); g.globalAlpha = 1;
         g.fillStyle = '#ff8a80';
         g.beginPath(); g.arc(nfx, Y, 4.6, 0, 6.284); g.fill();
-        g.font = '10px "JetBrains Mono", monospace'; g.textAlign = 'center';
+        g.font = '10px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
         g.fillText('NaN', nfx, Y + B.tag);
         if (nanFront > st.hi) {
           g.globalAlpha = clamp((nanFront - st.hi) / 1.2, 0, 1);
-          g.fillStyle = '#8a4a48'; g.font = '9px "Space Grotesk", sans-serif';
+          g.fillStyle = '#8a4a48'; g.font = '9px "iA Writer Quattro", system-ui, sans-serif';
           g.fillText('EVERY ARITHMETIC THAT TOUCHES IT RETURNS IT', w / 2, Y + B.note);
           g.globalAlpha = 1;
         }
@@ -1350,7 +1349,7 @@ function drawRung(now) {
         var aReady = age > 2810;
         if (elTryBtn.disabled === aReady) elTryBtn.disabled = !aReady;
       }
-      g.font = '16px "JetBrains Mono", monospace';
+      g.font = '16px "iA Writer Mono", ui-monospace, monospace';
       for (var aI = 0; aI < 4; aI++) {
         var aLast = aI === 3, aT = 250 + aI * 1000;
         var aP = aLast ? (try2Done ? clamp((now - aT4) / 380, 0, 1) : 0)
@@ -1391,7 +1390,7 @@ function drawRung(now) {
       var wx = X(Math.max(0, walkAnim));
       g.fillStyle = walkDone ? '#ff8a80' : '#ffca28';
       g.beginPath(); g.arc(wx, Y + B.actor, 5.5, 0, 6.284); g.fill();
-      g.fillStyle = '#6a6a85'; g.font = '10px "JetBrains Mono", monospace'; g.textAlign = 'center';
+      g.fillStyle = '#6a6a85'; g.font = '10px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
       g.fillText('3 − 5 = ?', clamp(X(0), 54, w - 54), Y + B.caption);
       if (walkDone) {
         var gp = clamp((now - walkDoneAt) / 1500, 0, 1);
@@ -1404,7 +1403,7 @@ function drawRung(now) {
         g.beginPath(); g.arc(gx, Y + B.actor, 4.2, 0, 6.284); g.fill();
         g.globalAlpha = 1;
         if (gp > .7) {
-          g.fillStyle = '#8a6a2a'; g.font = '9px "Space Grotesk", sans-serif';
+          g.fillStyle = '#8a6a2a'; g.font = '9px "iA Writer Quattro", system-ui, sans-serif';
           g.fillText('TWO STEPS PAST THE END OF THE LINE', w / 2, Y + B.note);
         }
       }
@@ -1423,7 +1422,7 @@ function drawRung(now) {
         g.beginPath(); g.moveTo(x2 - lean, Y - half); g.lineTo(x2 + lean * .3, Y + half); g.stroke();
       }
       g.globalAlpha = m; g.fillStyle = '#55556a';
-      g.font = '10px "JetBrains Mono", monospace'; g.textAlign = 'center';
+      g.font = '10px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
       g.fillText('the marks stand up, and take names', w / 2, Y + B.note);
       g.globalAlpha = 1;
     }
@@ -1470,12 +1469,12 @@ function drawRung(now) {
       } else if (units) {
         babyl(g, units, rx, cy, 12, '#c8c8d0');
       }
-      g.font = '9px "JetBrains Mono", monospace'; g.textAlign = 'center'; g.fillStyle = '#33334a';
+      g.font = '9px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center'; g.fillStyle = '#33334a';
       g.fillText('sixties', lx, cy + 20); g.fillText('ones', rx, cy + 20);
 
       g.textAlign = 'center';
       g.fillStyle = done ? '#ff8a80' : '#55556a';
-      g.font = '10px "JetBrains Mono", monospace';
+      g.font = '10px "iA Writer Mono", ui-monospace, monospace';
       g.fillText(done ? 'sixty. one sixty, and no sign for the empty column' : 'counting up', w / 2, Y + B.note);
     }
 
@@ -1491,11 +1490,11 @@ function drawRung(now) {
       var upY = both ? Y - 19 : Y, dnY = Y;
       var lblX = Math.min(X(st.hi) + 18, w - 52);
       g.textAlign = 'center';
-      g.font = '15px "JetBrains Mono", monospace';
+      g.font = '15px "iA Writer Mono", ui-monospace, monospace';
       if (both) {
-        g.fillStyle = '#7a7a92'; g.font = '13px "JetBrains Mono", monospace';
+        g.fillStyle = '#7a7a92'; g.font = '13px "iA Writer Mono", ui-monospace, monospace';
         knock(g, w, 'one line, one question asked twice, two opposite failures', w / 2, Math.max(Y - 104, capBottom() + 14));
-        g.font = '9px "Space Grotesk", sans-serif';
+        g.font = '9px "iA Writer Quattro", system-ui, sans-serif';
         g.fillStyle = '#8a4a48'; g.fillText('NO ANSWER EXISTS  ·  UNDEFINED BY EMPTINESS', w / 2, Y - 76);
         g.fillStyle = '#8a6a2a'; g.fillText('EVERY ANSWER DOES  ·  INDETERMINATE', w / 2, Y - 60);
       } else {
@@ -1514,18 +1513,18 @@ function drawRung(now) {
           g.stroke(); g.globalAlpha = 1;
         }
         if (both) {
-          g.textAlign = 'left'; g.fillStyle = '#9a6a68'; g.font = '11px "JetBrains Mono", monospace';
+          g.textAlign = 'left'; g.fillStyle = '#9a6a68'; g.font = '11px "iA Writer Mono", ui-monospace, monospace';
           g.fillText('1 / 0', lblX, upY + 4); g.textAlign = 'center';
         } else {
           g.fillStyle = '#ff8a80';
           g.beginPath(); g.arc(X(probe), upY, 5.5, 0, 6.284); g.fill();
-          g.font = '10px "JetBrains Mono", monospace';
+          g.font = '10px "iA Writer Mono", ui-monospace, monospace';
           g.fillStyle = '#6a4a4c';
           g.fillText('0 times anything is 0, so it can never be 1', w / 2, Y + B.caption);
           if (a1 > .97) {
-            g.fillStyle = '#ff8a80'; g.font = '11px "JetBrains Mono", monospace';
+            g.fillStyle = '#ff8a80'; g.font = '11px "iA Writer Mono", ui-monospace, monospace';
             g.fillText('nothing on the line works. no answer exists.', w / 2, Y + B.note);
-            g.fillStyle = '#8a4a48'; g.font = '9px "Space Grotesk", sans-serif';
+            g.fillStyle = '#8a4a48'; g.font = '9px "iA Writer Quattro", system-ui, sans-serif';
             g.fillText('UNDEFINED BY EMPTINESS', w / 2, Y + B.note + 17);
           }
         }
@@ -1539,17 +1538,17 @@ function drawRung(now) {
           g.beginPath(); g.arc(X(v5i), dnY, 4.4, 0, 6.284); g.fill();
         }
         if (both) {
-          g.textAlign = 'left'; g.fillStyle = '#8a6a2a'; g.font = '11px "JetBrains Mono", monospace';
+          g.textAlign = 'left'; g.fillStyle = '#8a6a2a'; g.font = '11px "iA Writer Mono", ui-monospace, monospace';
           g.fillText('0 / 0', lblX, dnY + 4); g.textAlign = 'center';
         } else {
           g.fillStyle = '#ffca28';
           g.beginPath(); g.arc(X(probe2), dnY, 6, 0, 6.284); g.fill();
-          g.font = '10px "JetBrains Mono", monospace'; g.fillStyle = '#7a6a3a';
+          g.font = '10px "iA Writer Mono", ui-monospace, monospace'; g.fillStyle = '#7a6a3a';
           g.fillText('0 times anything is 0, so every one of them is an answer', w / 2, Y + B.caption);
           if (a2 > .97) {
-            g.fillStyle = '#ffca28'; g.font = '11px "JetBrains Mono", monospace';
+            g.fillStyle = '#ffca28'; g.font = '11px "iA Writer Mono", ui-monospace, monospace';
             g.fillText('every number works. all of them. equally.', w / 2, Y + B.note);
-            g.fillStyle = '#8a6a2a'; g.font = '9px "Space Grotesk", sans-serif';
+            g.fillStyle = '#8a6a2a'; g.font = '9px "iA Writer Quattro", system-ui, sans-serif';
             g.fillText('UNDEFINED BY OVER-SUPPLY  ·  THE WORD FOR THIS ONE IS INDETERMINATE', w / 2, Y + B.note + 17);
           }
         }
@@ -1582,7 +1581,7 @@ function drawRung(now) {
         g.beginPath(); g.moveTo(cxl, lyc + lr + 4); g.lineTo(xt, Y - 12); g.stroke(); g.setLineDash([]);
         g.globalAlpha = pt; g.lineWidth = 1.4;
         g.beginPath(); g.moveTo(xt, Y - 9); g.lineTo(xt, Y + 9); g.stroke();
-        g.fillStyle = '#ff8a80'; g.font = '11px "JetBrains Mono", monospace'; g.textAlign = 'center';
+        g.fillStyle = '#ff8a80'; g.font = '11px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
         g.fillText('1/3', xt, Y - 34);
         g.globalAlpha = 1;
       }
@@ -1603,7 +1602,7 @@ function drawRung(now) {
       }
 
       var pn = clamp((age - 3700) / 600, 0, 1);
-      g.fillStyle = '#ff8a80'; g.font = '10px "JetBrains Mono", monospace'; g.textAlign = 'center';
+      g.fillStyle = '#ff8a80'; g.font = '10px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
       g.globalAlpha = clamp(age / 700, 0, 1) * (1 - pn);
       g.fillText('three people · one loaf', w / 2, Y + B.note);
       g.globalAlpha = pn;
@@ -1625,7 +1624,7 @@ function drawRung(now) {
           g.fillStyle = '#4fc3f7';
           g.beginPath(); g.arc(xf, Y, 3.2, 0, 6.284); g.fill();
           g.fillStyle = st.sameName ? '#8bd8fb' : '#4a90b8';
-          g.font = '11px "JetBrains Mono", monospace'; g.textAlign = 'center';
+          g.font = '11px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
           g.fillText(fr[0] + '/' + fr[1], xf, Y + (!st.sameName && i % 2 ? 44 : 27));
           g.globalAlpha = 1;
         });
@@ -1657,14 +1656,14 @@ function drawRung(now) {
           g.fillStyle = '#ffca28';
           // long aliases step down a size, and alternate columns sit half a row
           // off, so neighbouring stacks never touch on a narrow stage
-          g.font = (nstr.length > 4 ? 9 : 10) + 'px "JetBrains Mono", monospace';
+          g.font = (nstr.length > 4 ? 9 : 10) + 'px "iA Writer Mono", ui-monospace, monospace';
           g.fillText(nstr, nx, Y - 20 - ki * 15 - (i % 2 ? 7 : 0));
         }
         g.globalAlpha = 1;
         g.fillStyle = '#ffca28';
         g.beginPath(); g.arc(nx, Y, 3.6, 0, 6.284); g.fill();
       });
-      g.fillStyle = '#7a6a3a'; g.font = '10px "JetBrains Mono", monospace';
+      g.fillStyle = '#7a6a3a'; g.font = '10px "iA Writer Mono", ui-monospace, monospace';
       g.globalAlpha = ps; g.fillText('one point, infinitely many names', w / 2, Y + B.note); g.globalAlpha = 1;
     }
 
@@ -1677,10 +1676,10 @@ function drawRung(now) {
       var hrY = Math.max(Y - 176, capBottom() + 20);
       g.textAlign = 'left';
       g.globalAlpha = clamp((age - 150) / 500, 0, 1);
-      g.font = '11px "Space Grotesk", sans-serif'; g.fillStyle = '#4a7d96';
+      g.font = '11px "iA Writer Quattro", system-ui, sans-serif'; g.fillStyle = '#4a7d96';
       g.fillText('THE HIDDEN REPAIR', 30, hrY);
       g.globalAlpha = 1;
-      g.font = '13px "JetBrains Mono", monospace';
+      g.font = '13px "iA Writer Mono", ui-monospace, monospace';
       for (var hrI = 0; hrI < 4; hrI++) {
         var hrA = clamp((age - 500 - hrI * 750) / 500, 0, 1);
         if (hrA <= 0) continue;
@@ -1690,14 +1689,14 @@ function drawRung(now) {
       }
       var hrN = clamp((age - 3700) / 700, 0, 1);
       if (hrN > 0) {
-        g.globalAlpha = hrN; g.font = '10px "JetBrains Mono", monospace'; g.fillStyle = '#6a6a85';
+        g.globalAlpha = hrN; g.font = '10px "iA Writer Mono", ui-monospace, monospace'; g.fillStyle = '#6a6a85';
         g.fillText('any other answer costs the distributive law', 30, hrY + 116);
-        g.font = '9px "Space Grotesk", sans-serif'; g.fillStyle = '#55556a';
+        g.font = '9px "iA Writer Quattro", system-ui, sans-serif'; g.fillStyle = '#55556a';
         g.fillText('A RULE IN 628  ·  NOT PROVED UNTIL THE 1830s', 30, hrY + 132);
       }
       var hrP = clamp((age - 4400) / 700, 0, 1);
       if (hrP > 0) {
-        g.globalAlpha = hrP; g.font = '11px "JetBrains Mono", monospace'; g.fillStyle = '#bc8cff';
+        g.globalAlpha = hrP; g.font = '11px "iA Writer Mono", ui-monospace, monospace'; g.fillStyle = '#bc8cff';
         g.fillText('plant it here · rung 9 collects it', 30, hrY + 152);
       }
       g.globalAlpha = 1; g.textAlign = 'center';
@@ -1719,7 +1718,7 @@ function drawRung(now) {
         g.fillStyle = i ? '#ff8a80' : '#8bd8fb';
         g.beginPath(); g.arc(phx, phy, 4.5, 0, 6.284); g.fill();
       });
-      g.fillStyle = '#7a6a3a'; g.font = '10px "JetBrains Mono", monospace'; g.textAlign = 'center';
+      g.fillStyle = '#7a6a3a'; g.font = '10px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
       g.globalAlpha = clamp((age - 2400) / 700, 0, 1);
       g.fillText('× (−1) is a half turn: +3 swings through zero to −3', w / 2, Y + B.note);
       g.globalAlpha = 1;
@@ -1749,13 +1748,13 @@ function drawRung(now) {
           g.globalAlpha = 1;
         }
       }
-      g.textAlign = 'center'; g.font = '9px "Space Grotesk", sans-serif';
+      g.textAlign = 'center'; g.font = '9px "iA Writer Quattro", system-ui, sans-serif';
       g.globalAlpha = clamp((age - 1500) / 600, 0, 1);
       g.fillStyle = '#55667a'; g.fillText('ONE STONE PER SHEEP', X(3), Y + B.caption);
       g.globalAlpha = clamp((age - 3100) / 600, 0, 1);
       g.fillStyle = '#8a6a2a'; g.fillText('NOTHING TO PICK UP', X(-3), Y + B.caption);
       g.globalAlpha = clamp((age - 3700) / 700, 0, 1);
-      g.fillStyle = '#7a6a3a'; g.font = '10px "JetBrains Mono", monospace';
+      g.fillStyle = '#7a6a3a'; g.font = '10px "iA Writer Mono", ui-monospace, monospace';
       g.fillText('observed on the right · invented on the left', w / 2, Y + B.note);
       g.globalAlpha = 1;
     }
@@ -1787,8 +1786,8 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
         instead of across the -1 tick; on rung 10's cost it clears the scar. */
   var T = function (str, x, y) { knock(g, w, str, x, y); };
   var fitF = function (px, str, maxW) {
-    g.font = px + 'px "JetBrains Mono", monospace';
-    while (px > 8 && g.measureText(str).width > maxW) { px -= .5; g.font = px + 'px "JetBrains Mono", monospace'; }
+    g.font = px + 'px "iA Writer Mono", ui-monospace, monospace';
+    while (px > 8 && g.measureText(str).width > maxW) { px -= .5; g.font = px + 'px "iA Writer Mono", ui-monospace, monospace'; }
   };
   // a note in the current fill and font, wrapped to the stage; returns the
   // baseline of its last line so a second line can follow it
@@ -1849,7 +1848,7 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
       g.strokeStyle = '#31314a'; g.lineWidth = 1.2;
       g.beginPath(); g.moveTo(ax - 6, yy); g.lineTo(ax + 6, yy); g.stroke();
       g.globalAlpha = L; g.fillStyle = st.axisI ? '#bc8cff' : '#5a5a72';
-      g.font = '11px "JetBrains Mono", monospace'; g.textAlign = 'right';
+      g.font = '11px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'right';
       T(st.axisI ? (k === 1 ? 'i' : k === -1 ? '−i' : (k < 0 ? '−' + (-k) : k) + 'i') : String(k), ax - 11, yy + 4);
       g.globalAlpha = 1;
     }
@@ -1860,7 +1859,7 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
       for (var k7 = 1; k7 <= 8; k7++) {
         g.strokeStyle = '#31314a'; g.lineWidth = 1.2;
         g.beginPath(); g.moveTo(ax - 6, V(k7)); g.lineTo(ax, V(k7)); g.stroke();
-        g.fillStyle = '#5a5a72'; g.font = '11px "JetBrains Mono", monospace'; g.textAlign = 'right';
+        g.fillStyle = '#5a5a72'; g.font = '11px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'right';
         T(String(k7), ax - 11, V(k7) + 4);
       }
     }
@@ -1877,7 +1876,7 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
     g.globalAlpha = 1;
     var sw = (age % 3200) / 3200, sway = Math.sin(sw * 6.284);
     g.fillStyle = '#8bd8fb'; g.beginPath(); g.arc(X(1.2 + sway), Y + B.actor, 5, 0, 6.284); g.fill();
-    g.fillStyle = '#ff8a80'; g.font = '10px "JetBrains Mono", monospace'; g.textAlign = 'center';
+    g.fillStyle = '#ff8a80'; g.font = '10px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
     noteAt('you can only slide along the road, and it is not on the road', NY);
   }
 
@@ -1888,10 +1887,10 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
     g.beginPath(); g.moveTo(ax, ty2); g.lineTo(tx2, ty2); g.moveTo(tx2, Y); g.lineTo(tx2, ty2); g.stroke();
     g.setLineDash([]); g.globalAlpha = p2;
     g.fillStyle = '#4fc3f7'; g.beginPath(); g.arc(tx2, ty2, 5.5, 0, 6.284); g.fill();
-    g.font = '13px "JetBrains Mono", monospace'; g.textAlign = 'left';
+    g.font = '13px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'left';
     T('(2.2, 1.5)', tx2 + 13, ty2 - 9);
     g.globalAlpha = 1;
-    g.fillStyle = '#55556a'; g.font = '10px "JetBrains Mono", monospace'; g.textAlign = 'center';
+    g.fillStyle = '#55556a'; g.font = '10px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
     noteAt('two numbers, and every place has a name', NY);
   }
 
@@ -1904,13 +1903,13 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
     g.beginPath(); g.moveTo(X(A[0]), V(A[1])); g.lineTo(X(tip[0]), V(tip[1])); g.stroke();
     g.globalAlpha = 1;
     g.fillStyle = '#4fc3f7'; g.beginPath(); g.arc(X(tip[0]), V(tip[1]), 5, 0, 6.284); g.fill();
-    g.fillStyle = '#4a90b8'; g.font = '11px "JetBrains Mono", monospace'; g.textAlign = 'left';
+    g.fillStyle = '#4a90b8'; g.font = '11px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'left';
     var lx6 = X(tip[0]) + 12;
     if (lx6 + g.measureText('add: across, then up').width > w - 40) { g.textAlign = 'right'; lx6 = X(tip[0]) - 12; }
     T('add: across, then up', lx6, V(tip[1]) - 8);
-    g.fillStyle = '#ffca28'; g.font = '13px "JetBrains Mono", monospace'; g.textAlign = 'center';
+    g.fillStyle = '#ffca28'; g.font = '13px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
     T('(a, b) × (c, d) = ?', ax, Y - up - 12);
-    g.font = '10px "JetBrains Mono", monospace';
+    g.font = '10px "iA Writer Mono", ui-monospace, monospace';
     noteAt('adding two places is obvious. multiplying them is not even a question yet', NY);
   }
 
@@ -1933,9 +1932,9 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
     var box = function (x0, yb, wq, hq) { g.beginPath(); g.rect(x0, yb - hq, wq, hq); };
     g.textAlign = 'center';
     if (b === 0) {
-      g.fillStyle = '#55556a'; g.font = '15px "JetBrains Mono", monospace';
+      g.fillStyle = '#55556a'; g.font = '15px "iA Writer Mono", ui-monospace, monospace';
       T('2x + 6 = 16', w / 2, Y - 62);
-      g.font = '10px "JetBrains Mono", monospace';
+      g.font = '10px "iA Writer Mono", ui-monospace, monospace';
       noteAt('undo the six, undo the two, and x = 5 is standing there', NY);
       g.fillStyle = '#8bd8fb'; g.beginPath(); g.arc(X(5), Y, 5, 0, 6.284); g.fill();
     }
@@ -1950,7 +1949,7 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
       g.fillStyle = 'rgba(79,195,247,.10)'; box(bx, by, sq, sq); g.fill();
       g.strokeStyle = '#3f7f9c'; g.lineWidth = 2; box(bx, by, sq, sq); g.stroke();
       if (b === 2 || p4 > .6) {
-        g.fillStyle = '#4a90b8'; g.font = '16px "JetBrains Mono", monospace';
+        g.fillStyle = '#4a90b8'; g.font = '16px "iA Writer Mono", ui-monospace, monospace';
         T('x²', bx + S * ds / 2, by - S * ds / 2 + 6);
       }
 
@@ -1960,7 +1959,7 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
         g.globalAlpha = strip;
         g.fillStyle = 'rgba(139,216,251,.07)'; g.strokeStyle = '#2f6076'; g.lineWidth = 1.6;
         box(bx + S * ds, by, 2 * K * ds, S * ds); g.fill(); g.stroke();
-        g.fillStyle = '#4a90b8'; g.font = '14px "JetBrains Mono", monospace';
+        g.fillStyle = '#4a90b8'; g.font = '14px "iA Writer Mono", ui-monospace, monospace';
         T('10x', bx + S * ds + K * ds, by - S * ds / 2 + 5);
         g.globalAlpha = 1;
       }
@@ -1968,7 +1967,7 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
       if (b === 2) {
         g.fillStyle = 'rgba(139,216,251,.07)'; g.strokeStyle = '#2f6076'; g.lineWidth = 1.6;
         box(bx + S * ds, by, K * ds, S * ds); g.fill(); g.stroke();
-        g.fillStyle = '#4a90b8'; g.font = '13px "JetBrains Mono", monospace';
+        g.fillStyle = '#4a90b8'; g.font = '13px "iA Writer Mono", ui-monospace, monospace';
         T('5x', bx + S * ds + K * ds / 2, by - S * ds / 2 + 4);
 
         // the half that walks: one rect, lerped and turned a quarter, so the
@@ -1982,7 +1981,7 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
         g.lineWidth = 1.6;
         g.beginPath(); g.rect(-K * ds / 2, -S * ds / 2, K * ds, S * ds); g.fill(); g.stroke();
         g.restore();
-        g.fillStyle = '#4a90b8'; g.font = '13px "JetBrains Mono", monospace';
+        g.fillStyle = '#4a90b8'; g.font = '13px "iA Writer Mono", ui-monospace, monospace';
         T('5x', cxw, cyw + 4);
 
         if (cut > .01 && mv < .02) {
@@ -1996,16 +1995,16 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
         g.globalAlpha = cor;
         g.fillStyle = 'rgba(255,202,40,.13)'; g.strokeStyle = '#ffca28'; g.lineWidth = 1.8;
         box(bx + S * ds, by - S * ds, K * ds, K * ds); g.fill(); g.stroke();
-        g.fillStyle = '#ffca28'; g.font = '14px "JetBrains Mono", monospace';
+        g.fillStyle = '#ffca28'; g.font = '14px "iA Writer Mono", ui-monospace, monospace';
         T('25', bx + S * ds + K * ds / 2, by - S * ds - K * ds / 2 + 5);
         g.globalAlpha = 1;
       }
 
-      g.font = '15px "JetBrains Mono", monospace';
+      g.font = '15px "iA Writer Mono", ui-monospace, monospace';
       if (b === 1) {
         g.fillStyle = '#ff8a80';
         var n7a = noteAt('x² + 10x = 39', NY);
-        g.font = '10px "JetBrains Mono", monospace';
+        g.font = '10px "iA Writer Mono", ui-monospace, monospace';
         noteAt('a square and ten of its own sides. no square, and nothing to undo.', n7a + 17);
       } else {
         g.fillStyle = cor > .5 ? '#ffca28' : '#4a90b8';
@@ -2013,10 +2012,10 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
           : mv > .5 ? 'two edges covered, and one corner missing'
           : 'cut the ten in half and lay them along two edges', NY);
         if (cor > .9) {
-          g.font = '10px "JetBrains Mono", monospace'; g.fillStyle = '#55556a';
+          g.font = '10px "iA Writer Mono", ui-monospace, monospace'; g.fillStyle = '#55556a';
           noteAt('side 8, so x + 5 = 8, so x = 3', n7b + 17);
           g.fillStyle = '#8bd8fb'; g.beginPath(); g.arc(X(3), Y, 5.5, 0, 6.284); g.fill();
-          g.font = '12px "JetBrains Mono", monospace';
+          g.font = '12px "iA Writer Mono", ui-monospace, monospace';
           g.textAlign = 'left'; T('x = 3', X(3) + 11, Y - 10); g.textAlign = 'center';
         }
       }
@@ -2039,12 +2038,12 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
         T('side = ?', bx + S * ds / 2, by - S * ds / 2 + 24);
       } else {
         g.textAlign = 'left';
-        g.font = '13px "JetBrains Mono", monospace'; T('area −1', FX(S) + 10, Y - 24);
-        g.font = '11px "JetBrains Mono", monospace'; T('side = ?', FX(S) + 10, Y - 9);
+        g.font = '13px "iA Writer Mono", ui-monospace, monospace'; T('area −1', FX(S) + 10, Y - 24);
+        g.font = '11px "iA Writer Mono", ui-monospace, monospace'; T('side = ?', FX(S) + 10, Y - 9);
         g.textAlign = 'center';
       }
       g.globalAlpha = 1;
-      g.fillStyle = '#7a6a3a'; g.font = '10px "JetBrains Mono", monospace';
+      g.fillStyle = '#7a6a3a'; g.font = '10px "iA Writer Mono", ui-monospace, monospace';
       noteAt('x² + 1 = 0 · the method asks for this square and does not care that you cannot draw it', NY);
     }
   }
@@ -2058,7 +2057,7 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
     g.textAlign = 'center';
     var R1 = Y - 170, R2 = Y - 140, R3 = Y - 110;
     var note = function (s, col, dy) {
-      g.fillStyle = col; g.font = '10px "JetBrains Mono", monospace'; g.textAlign = 'center';
+      g.fillStyle = col; g.font = '10px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
       return noteAt(s, NY + (dy || 0));
     };
 
@@ -2067,7 +2066,7 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
     // through a long card when the baseline has hit its floor
     if (b !== 3 && (b === 0 || Y - 206 > capBottom() + 10)) {
       g.fillStyle = b === 0 ? '#9a9ab0' : '#55556a';
-      g.font = (b === 0 ? '22px' : '13px') + ' "JetBrains Mono", monospace';
+      g.font = (b === 0 ? '22px' : '13px') + ' "iA Writer Mono", ui-monospace, monospace';
       T('x³ = 15x + 4', w / 2, b === 0 ? Y - 200 : Y - 206);
     }
 
@@ -2079,7 +2078,7 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
       var a1 = clamp((age - 400) / 500, 0, 1);
       var a2 = clamp((age - 1600) / 500, 0, 1);
       var a3 = clamp((age - 2900) / 500, 0, 1);
-      g.font = '16px "JetBrains Mono", monospace'; g.fillStyle = '#8bd8fb';
+      g.font = '16px "iA Writer Mono", ui-monospace, monospace'; g.fillStyle = '#8bd8fb';
       g.globalAlpha = a1; T('4³ = 64', Lx, R1);
       g.globalAlpha = a2; T('15 × 4 + 4 = 64', Rx, R1);
       g.globalAlpha = 1;
@@ -2087,11 +2086,11 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
         g.save(); g.globalAlpha = a3;
         g.strokeStyle = '#2f6b3d'; g.lineWidth = 1;
         g.beginPath(); g.moveTo(Lx, R1 + 11); g.lineTo(Lx, R2 - 6); g.lineTo(Rx, R2 - 6); g.lineTo(Rx, R1 + 11); g.stroke();
-        g.fillStyle = '#3fb950'; g.font = '18px "JetBrains Mono", monospace';
+        g.fillStyle = '#3fb950'; g.font = '18px "iA Writer Mono", ui-monospace, monospace';
         T('64 = 64', w / 2, R3 - 2);
         g.restore();
         g.fillStyle = '#8bd8fb'; g.beginPath(); g.arc(X(4), Y, 6.5, 0, 6.284); g.fill();
-        g.font = '12px "JetBrains Mono", monospace'; T('x = 4', X(4), Y + B.tag);
+        g.font = '12px "iA Writer Mono", ui-monospace, monospace'; T('x = 4', X(4), Y + B.tag);
       }
       note(a3 > .9 ? 'no formula used. the answer is 4, and you just checked it yourself.'
         : 'try 4. this one you can do in your head.', a3 > .9 ? '#3fb950' : '#55556a');
@@ -2103,11 +2102,11 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
       var b1a = clamp((age - 300) / 500, 0, 1);
       var b2a = clamp((age - 1500) / 500, 0, 1);
       var b3a = clamp((age - 2800) / 500, 0, 1);
-      g.globalAlpha = b1a; g.fillStyle = '#6e6e87'; g.font = '12px "JetBrains Mono", monospace';
+      g.globalAlpha = b1a; g.fillStyle = '#6e6e87'; g.font = '12px "iA Writer Mono", ui-monospace, monospace';
       T('the only method anyone had:   x = ∛(q/2 + √D) + ∛(q/2 − √D)', w / 2, R1);
-      g.globalAlpha = b2a; g.fillStyle = '#9a9ab0'; g.font = '15px "JetBrains Mono", monospace';
+      g.globalAlpha = b2a; g.fillStyle = '#9a9ab0'; g.font = '15px "iA Writer Mono", ui-monospace, monospace';
       T('p = 15,  q = 4        D = 2² − 5³ = 4 − 125', w / 2, R2 + 6);
-      g.globalAlpha = b3a; g.fillStyle = '#ff8a80'; g.font = '22px "JetBrains Mono", monospace';
+      g.globalAlpha = b3a; g.fillStyle = '#ff8a80'; g.font = '22px "iA Writer Mono", ui-monospace, monospace';
       T('D = −121', w / 2, R3 + 26);
       g.globalAlpha = 1;
       note(b3a > .9 ? 'and now it wants the square root of that.'
@@ -2134,16 +2133,16 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
       var pt = bez(tb);
       if (pt[1] > 60) { g.fillStyle = '#bc8cff'; g.beginPath(); g.arc(pt[0], pt[1], 5, 0, 6.284); g.fill(); }
 
-      g.fillStyle = '#8a6ab8'; g.font = '13px "JetBrains Mono", monospace';
+      g.fillStyle = '#8a6ab8'; g.font = '13px "iA Writer Mono", ui-monospace, monospace';
       T('through √−121', w / 2, Y - 206);
-      g.fillStyle = '#55556a'; g.font = '9px "Space Grotesk", sans-serif';
+      g.fillStyle = '#55556a'; g.font = '9px "iA Writer Quattro", system-ui, sans-serif';
       T('OFF THE EDGE OF EVERYTHING WITH A NAME', w / 2, Y - 190);
-      g.fillStyle = '#6e6e87'; g.font = '13px "JetBrains Mono", monospace';
+      g.fillStyle = '#6e6e87'; g.font = '13px "iA Writer Mono", ui-monospace, monospace';
       T('∛(2 + 11i) + ∛(2 − 11i)  =  (2 + i) + (2 − i)  =  4', w / 2, R1);
 
       g.fillStyle = '#8bd8fb'; g.beginPath(); g.arc(X(4), Y, 6.5, 0, 6.284); g.fill();
       // the detour lands on this dot from above, so the label stands to its right
-      g.font = '12px "JetBrains Mono", monospace'; g.textAlign = 'left';
+      g.font = '12px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'left';
       T('x = 4', X(4) + 11, Y - 10); g.textAlign = 'center';
       note('no repair on this rung. use it, arrive, and do not ask what you drove through.', '#bc8cff');
     }
@@ -2154,23 +2153,23 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
     if (b === 4) {
       var roots = [[4, '4'], [-2 + Math.sqrt(3), '−2 + √3'], [-2 - Math.sqrt(3), '−2 − √3']];
       var c4 = clamp((age - 400) / 1100, 0, 1);
-      g.fillStyle = '#6e6e87'; g.font = '13px "JetBrains Mono", monospace';
+      g.fillStyle = '#6e6e87'; g.font = '13px "iA Writer Mono", ui-monospace, monospace';
       T('x³ − 15x − 4  =  (x − 4)(x² + 4x + 1)', w / 2, R1);
       roots.forEach(function (rt, i) {
         var ar = clamp(c4 * 3.4 - i * 1.1, 0, 1);
         if (ar <= .01) return;
         g.globalAlpha = ar; g.fillStyle = '#8bd8fb';
         g.beginPath(); g.arc(X(rt[0]), Y, 6, 0, 6.284); g.fill();
-        g.font = '12px "JetBrains Mono", monospace';
+        g.font = '12px "iA Writer Mono", ui-monospace, monospace';
         T(rt[1], X(rt[0]), Y + B.tag);
         g.globalAlpha = 1;
       });
       if (c4 > .92) {
-        g.fillStyle = '#ffca28'; g.font = '14px "JetBrains Mono", monospace';
+        g.fillStyle = '#ffca28'; g.font = '14px "iA Writer Mono", ui-monospace, monospace';
         T('all three answers are real', w / 2, R3 + 10);
       }
       var n8 = note('nothing imaginary in the question. nothing imaginary in the answers.', '#ffca28');
-      g.fillStyle = '#8a6a2a'; g.font = '9px "Space Grotesk", sans-serif';
+      g.fillStyle = '#8a6a2a'; g.font = '9px "iA Writer Quattro", system-ui, sans-serif';
       noteAt('AND NO ROAD BETWEEN THEM THAT STAYS ON THE LINE · CASUS IRREDUCIBILIS, WANTZEL 1843', n8 + 17);
     }
   }
@@ -2179,11 +2178,11 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
     var ph = (age % 2600) / 2600;
     var hx = X(-2.4 + 4.8 * ph);
     var bounce = Math.abs(Math.sin(ph * 6.284 * 5)) * 16;
-    g.fillStyle = '#bc8cff'; g.font = '16px "JetBrains Mono", monospace'; g.textAlign = 'center';
+    g.fillStyle = '#bc8cff'; g.font = '16px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
     T('√−1', hx, Y - 26 - bounce);
     g.strokeStyle = '#bc8cff'; g.globalAlpha = .35; g.lineWidth = 1;
     g.beginPath(); g.moveTo(hx, Y - 18 - bounce); g.lineTo(hx, Y - 9); g.stroke(); g.globalAlpha = 1;
-    g.fillStyle = '#ff8a80'; g.font = '10px "JetBrains Mono", monospace';
+    g.fillStyle = '#ff8a80'; g.font = '10px "iA Writer Mono", ui-monospace, monospace';
     noteAt('every seat on the line is taken', NY);
   }
 
@@ -2205,9 +2204,9 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
     if (ang >= Math.PI - .02) {
       g.fillStyle = '#ff8a80'; g.beginPath(); g.arc(X(-1), Y, 5, 0, 6.284); g.fill();
     }
-    g.textAlign = 'center'; g.font = '12px "JetBrains Mono", monospace'; g.fillStyle = '#8a6ab8';
+    g.textAlign = 'center'; g.font = '12px "iA Writer Mono", ui-monospace, monospace'; g.fillStyle = '#8a6ab8';
     T(ang < Math.PI / 2 - .02 ? '× i' : ang < Math.PI - .02 ? '× i again' : '× i twice = × (−1)', w / 2, Y - up - 12);
-    g.font = '10px "JetBrains Mono", monospace'; g.fillStyle = '#55556a';
+    g.font = '10px "iA Writer Mono", ui-monospace, monospace'; g.fillStyle = '#55556a';
     noteAt('rung 3 said × (−1) is a half turn. this is the thing you do twice to get one.', NY);
   }
 
@@ -2222,9 +2221,9 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
       g.beginPath(); g.arc(X(rt[0]), yy2, 4.6, 0, 6.284); g.fill();
       g.globalAlpha = 1;
     });
-    g.fillStyle = '#8a6ab8'; g.font = '11px "JetBrains Mono", monospace'; g.textAlign = 'center';
+    g.fillStyle = '#8a6ab8'; g.font = '11px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
     T('every polynomial, all of its roots, all of them in here', w / 2, Y - up - 12);
-    g.fillStyle = '#7a6a3a'; g.font = '10px "JetBrains Mono", monospace';
+    g.fillStyle = '#7a6a3a'; g.font = '10px "iA Writer Mono", ui-monospace, monospace';
     noteAt('the room is finished. and nothing in it is moving.', NY);
   }
 
@@ -2240,13 +2239,13 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
       if (started) g.lineTo(X(xc), yy3); else { g.moveTo(X(xc), yy3); started = true; }
     }
     g.stroke();
-    g.fillStyle = '#3f7f9c'; g.font = '11px "JetBrains Mono", monospace'; g.textAlign = 'left';
+    g.fillStyle = '#3f7f9c'; g.font = '11px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'left';
     T('y = x²', X(1.3) + 8, V(f(1.3)) + 4);
     g.textAlign = 'center';
 
     var at = 1, ptx = X(at), pty = V(f(at));
     if (b === 0) {
-      g.fillStyle = '#55556a'; g.font = '10px "JetBrains Mono", monospace';
+      g.fillStyle = '#55556a'; g.font = '10px "iA Writer Mono", ui-monospace, monospace';
       noteAt('a curve is an equation you can look at', NY);
     }
     if (b === 1) {
@@ -2256,7 +2255,7 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
       g.strokeStyle = '#ff8a80'; g.globalAlpha = .5; g.lineWidth = 1.4;
       g.beginPath(); g.moveTo(X(xm - .45), V(f(xm) - sl * .45)); g.lineTo(X(xm + .45), V(f(xm) + sl * .45)); g.stroke();
       g.globalAlpha = 1;
-      g.fillStyle = '#ff8a80'; g.font = '10px "JetBrains Mono", monospace';
+      g.fillStyle = '#ff8a80'; g.font = '10px "iA Writer Mono", ui-monospace, monospace';
       noteAt('how fast, right now? not across the hour. at the instant.', NY);
     }
     if (b === 2 || b === 3) {
@@ -2276,21 +2275,21 @@ function drawLate(g, w, h, st, age, X, unit, Y, B, now) {
         g.beginPath(); g.moveTo(ptx, pty); g.lineTo(X(x2c), pty); g.lineTo(X(x2c), V(y2c)); g.stroke();
         g.setLineDash([]);
       }
-      g.font = '13px "JetBrains Mono", monospace'; g.textAlign = 'center';
+      g.font = '13px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
       if (b === 2) {
         g.fillStyle = '#8bd8fb';
         T('Δy / Δx = ' + (y2c - y1c).toFixed(6) + ' / ' + d.toFixed(6) + ' = ' + slope.toFixed(5), w / 2, RY);
-        g.font = '10px "JetBrains Mono", monospace'; g.fillStyle = '#55556a';
+        g.font = '10px "iA Writer Mono", ui-monospace, monospace'; g.fillStyle = '#55556a';
         noteAt('the slope settles on 2 long before the two points arrive', NY);
       } else {
         var fl = .55 + .45 * (0.5 + 0.5 * Math.sin(now / 620));
         g.globalAlpha = fl; g.fillStyle = '#ff8a80';
         T('Δy / Δx = 0 / 0', w / 2, RY); g.globalAlpha = 1;
-        g.font = '10px "JetBrains Mono", monospace'; g.fillStyle = '#ffca28';
+        g.font = '10px "iA Writer Mono", ui-monospace, monospace'; g.fillStyle = '#ffca28';
         noteAt('the form permits every answer. the path picks this one.', NY);
         // the damage band is busy on this beat (the whole list is up), so the
         // closing line takes the canvas foot instead, the way rung 5's does
-        g.fillStyle = '#8a4a48'; g.font = '9px "Space Grotesk", sans-serif';
+        g.fillStyle = '#8a4a48'; g.font = '9px "iA Writer Quattro", system-ui, sans-serif';
         T('RUNG 2 OPENED THIS. CALCULUS IS BUILT ALONG ITS EDGE, NOT ACROSS IT.', w / 2, h - 36);
       }
     }
@@ -2464,7 +2463,7 @@ function drawRung5(now) {
   g.beginPath(); g.moveTo(20, Y); g.lineTo(w - 20, Y); g.stroke();
   var step = v5.hw > 0.4 ? 0.25 : Math.pow(10, Math.floor(Math.log10(v5.hw)));
   var lastLabel = -1e9, nd5 = -Math.floor(Math.log10(v5.hw));
-  g.font = '10px "JetBrains Mono", monospace';
+  g.font = '10px "iA Writer Mono", ui-monospace, monospace';
   for (var v = Math.floor((v5.cx - v5.hw) / step) * step; v <= v5.cx + v5.hw; v += step) {
     var x = X(v); if (x < 24 || x > w - 24) continue;
     var major = Math.abs(v - Math.round(v)) < step / 2;
@@ -2485,7 +2484,7 @@ function drawRung5(now) {
       g.fillStyle = '#4fc3f7'; g.globalAlpha = .75;
       g.beginPath(); g.arc(xf, Y, 3.4, 0, 6.284); g.fill(); g.globalAlpha = 1;
     });
-    g.fillStyle = '#55556a'; g.font = '10px "JetBrains Mono", monospace'; g.textAlign = 'center';
+    g.fillStyle = '#55556a'; g.font = '10px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
     g.fillText('between any two, another', w / 2, Y + BAND.note);
   }
 
@@ -2530,7 +2529,7 @@ function drawRung5(now) {
     var col = failed ? mix('#ffca28', '#ff8a80', clamp(huntTries / 3, 0, 1)) : '#ffca28';
     g.strokeStyle = col; g.lineWidth = 2.4;
     g.beginPath(); g.arc(xr, Y, 7.5, 0, 6.284); g.stroke();
-    g.fillStyle = col; g.font = '13px "JetBrains Mono", monospace'; g.textAlign = 'center';
+    g.fillStyle = col; g.font = '13px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
     g.fillText(b >= 2 ? '√2' : '?', xr, Y - 22);
   }
 
@@ -2540,12 +2539,12 @@ function drawRung5(now) {
       var held = drag5 ? 1 : 0;
       g.strokeStyle = held ? 'rgba(79,195,247,.55)' : 'rgba(79,195,247,.3)'; g.lineWidth = 1.4;
       g.beginPath(); g.arc(fx, Y, held ? 14 : 11, 0, 6.284); g.stroke();
-      g.fillStyle = '#0e0e12'; g.beginPath(); g.arc(fx, Y, 6.4, 0, 6.284); g.fill();
+      g.fillStyle = '#0a0a0f'; g.beginPath(); g.arc(fx, Y, 6.4, 0, 6.284); g.fill();
       g.fillStyle = '#4fc3f7'; g.beginPath(); g.arc(fx, Y, 5.2, 0, 6.284); g.fill();
-      g.fillStyle = '#4fc3f7'; g.font = '12px "JetBrains Mono", monospace'; g.textAlign = 'center';
+      g.fillStyle = '#4fc3f7'; g.font = '12px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
       g.fillText(huntP + '/' + huntQ, fx, Y + 46);
       if (!huntTries) {
-        g.fillStyle = '#4a7d96'; g.font = '10px "Space Grotesk", sans-serif';
+        g.fillStyle = '#4a7d96'; g.font = '10px "iA Writer Quattro", system-ui, sans-serif';
         g.fillText('grab and slide', fx, Y + 62);
       }
     }
@@ -2553,7 +2552,7 @@ function drawRung5(now) {
 
   if (zoom) {
     var dp = depth5();
-    g.font = '10px "JetBrains Mono", monospace'; g.textAlign = 'center';
+    g.font = '10px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
     g.fillStyle = '#55556a'; g.fillText(dp[0], w / 2, Y + BAND.caption);
     if (dp[1]) { g.fillStyle = '#8a4a48'; g.fillText(dp[1], w / 2, Y + BAND.verdict); }
   }
@@ -2563,16 +2562,16 @@ function drawRung5(now) {
     var lastX = -999, tier = 0;
     holes.map(function (hh) { return [X(hh[0]), hh[1]]; }).sort(function (a, c) { return a[0] - c[0]; }).forEach(function (hh) {
       var x5 = hh[0]; if (x5 < 28 || x5 > w - 28) return;
-      g.fillStyle = '#0e0e18'; g.beginPath(); g.arc(x5, Y, 5.4, 0, 6.284); g.fill();
+      g.fillStyle = '#0f0f1a'; g.beginPath(); g.arc(x5, Y, 5.4, 0, 6.284); g.fill();
       g.strokeStyle = '#ffca28'; g.lineWidth = 1.6; g.stroke();
       tier = (x5 - lastX < 46) ? (tier + 1) % 3 : 0; lastX = x5;
       var ly = Y - 18 - tier * 13;
       g.globalAlpha = .35; g.strokeStyle = '#8a7440'; g.lineWidth = 1;
       g.beginPath(); g.moveTo(x5, Y - 8); g.lineTo(x5, ly + 4); g.stroke();
-      g.globalAlpha = .85; g.fillStyle = '#9a8450'; g.font = '9px "JetBrains Mono", monospace'; g.textAlign = 'center';
+      g.globalAlpha = .85; g.fillStyle = '#9a8450'; g.font = '9px "iA Writer Mono", ui-monospace, monospace'; g.textAlign = 'center';
       g.fillText(hh[1], x5, ly); g.globalAlpha = 1;
     });
-    g.fillStyle = '#7a6a3a'; g.font = '10px "Space Grotesk", sans-serif'; g.textAlign = 'center';
+    g.fillStyle = '#7a6a3a'; g.font = '10px "iA Writer Quattro", system-ui, sans-serif'; g.textAlign = 'center';
     g.fillText('EVERY ONE OF THESE WAS ALWAYS THERE', w / 2, h - 36);
   }
 

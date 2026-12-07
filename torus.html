@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="torus" data-study="07">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -219,8 +219,10 @@ button.action.warm { background: #1e1708; color: #ffca28; border-color: #4a3a1e;
   .btns { margin-left: 0; }
 }
 </style>
+<link rel="stylesheet" href="/kuramoto.css">
 </head>
 <body>
+<a class="k-home" href="/" aria-label="Return to kuramoto.dev"><i class="bk tl" aria-hidden="true"></i><i class="bk br" aria-hidden="true"></i><span class="k-home-arr" aria-hidden="true">←</span><span class="k-home-brand">kuramoto.dev</span><span class="k-home-sep" aria-hidden="true">/</span><span class="k-home-dot" aria-hidden="true"></span><span class="k-home-num">07</span></a>
 <div id="canvas-area">
   <canvas id="cvs"></canvas>
 
@@ -403,7 +405,7 @@ const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, IS_SMALL ? 1.75 : 2));
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x0e0e12, 0.05);
+scene.fog = new THREE.FogExp2(0x0a0a0f, 0.05);
 const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 100);
 let camDist = 9.6;   // landing framing (slightly zoomed out; the boot block pulls back further on portrait phones)
 

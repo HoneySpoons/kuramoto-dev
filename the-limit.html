@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="the-limit" data-study="02">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -109,8 +109,10 @@ button.rbut.on { background: #0c1e36; color: #58a6ff; border-color: #1f4c8a; }
   button.ftab, button.rbut { padding: 9px 14px; }
 }
 </style>
+<link rel="stylesheet" href="/kuramoto.css">
 </head>
 <body>
+<a class="k-home" href="/" aria-label="Return to kuramoto.dev"><i class="bk tl" aria-hidden="true"></i><i class="bk br" aria-hidden="true"></i><span class="k-home-arr" aria-hidden="true">←</span><span class="k-home-brand">kuramoto.dev</span><span class="k-home-sep" aria-hidden="true">/</span><span class="k-home-dot" aria-hidden="true"></span><span class="k-home-num">02</span></a>
 <div id="canvas-area">
   <div id="top-wrap"><canvas id="tcvs"></canvas></div>
   <div id="bot-wrap"><canvas id="bcvs"></canvas></div>
@@ -145,14 +147,14 @@ button.rbut.on { background: #0c1e36; color: #58a6ff; border-color: #1f4c8a; }
 
 <script>
 // ── Palette ────────────────────────────────────────────────────────────
-const BG      = '#0d1117';
+const BG      = '#0a0a0f';
 const FG      = '#e6edf3';
 const DIM     = '#8b949e';
 const DIMMER  = '#3a404e';
-const ACCENT  = '#58a6ff';
-const GRID    = '#1a1f2e';
-const RECT_F  = '#1f6feb';
-const RECT_E  = '#388bfd';
+const ACCENT  = '#4fc3f7';
+const GRID    = '#1c1c2e';
+const RECT_F  = '#1b5f8a';
+const RECT_E  = '#4fc3f7';
 const ERR_C   = '#f78166';
 const LEFT_C  = '#6e7681';
 const MID_C   = '#6e7681';
@@ -428,7 +430,7 @@ function drawTop() {
 
 function drawBot() {
   const c = bCtx, w = bcvs.width, h = bcvs.height;
-  c.fillStyle = '#090c12';
+  c.fillStyle = '#08080f';
   c.fillRect(0, 0, w, h);
 
   const PAD = { L: 54, R: 18, T: 16, B: 28 };

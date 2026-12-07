@@ -1,0 +1,1083 @@
+/* ==========================================================================
+   kuramoto.dev — D2 Observatory Shared Token & Chrome Stylesheet
+   Target production path: /kuramoto.css (linked AFTER page-local <style>)
+   Reference baseline: index.html @ fdb100c (Option D2 Observatory Duospace
+   + Corner-Bracket Reticle + 3D Torus+ Astrolabe Selector)
+   Attach on <html>: <html lang="en" data-page="<slug>" data-study="01..09">
+   Zero third-party requests · Self-hosted WOFF2 · WCAG 2.1 AA verified
+   ========================================================================== */
+
+/* ── 1. Self-hosted WOFF2 Typography (zero external CDN calls) ──────────── */
+@font-face {
+  font-family: 'iA Writer Duo';
+  src: url('/fonts/iAWriterDuoS-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'iA Writer Quattro';
+  src: url('/fonts/iAWriterQuattroS-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'iA Writer Quattro';
+  src: url('/fonts/iAWriterQuattroS-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'iA Writer Mono';
+  src: url('/fonts/iAWriterMonoS-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ── 2. Canonical D2 Observatory Tokens ─────────────────────────────────── */
+:root {
+  /* Surfaces */
+  --k-ground:           #0a0a0f;  /* canvas & viewport obsidian ground */
+  --k-drawer:           #0c0c16;  /* right MATH/PHYSICS drawer & reticle cards */
+  --k-panel:            #0f0f1a;  /* controls bar, cards, telemetry frames */
+  --k-panel-2:          #151525;  /* raised interactive controls, live blocks */
+  --k-panel-3:          #1c1c32;  /* hover / pressed elevation */
+  --k-hairline:         #232336;  /* 1px dividers, bar border, drawer edge */
+  --k-hairline-2:       #2e2e46;  /* control borders, slider track, tab edge */
+
+  /* Inks (WCAG 2.1 AA verified against ground, drawer, panel, panel-2) */
+  --k-ink:              #e8e6dd;  /* primary ink — 15.80:1 on ground, 14.40:1 on panel-2 */
+  --k-ink-body:         #c8c8d4;  /* prose / drawer body — 11.92:1 on ground, 11.73:1 on drawer */
+  --k-ink-muted:        #7c7c8c;  /* secondary ink on ground/drawer/panel — 4.81 / 4.74 / 4.64:1 AA */
+  --k-ink-muted-raised: #9494a8;  /* secondary ink on panel-2 controls & drawer notes — 6.08:1 AA */
+  --k-ink-dim:          #525264;  /* decorative furniture ONLY (slashes, ticks, disabled) — 2.59:1 */
+
+  /* Semantic accents (all >= 6.35:1 on every surface) */
+  --k-repair:           #4fc3f7;  /* observatory cyan — focus, active, repair, drawer header */
+  --k-cost:             #ffca28;  /* amber — live values, cost, warm presets */
+  --k-break:            #ff8a80;  /* coral — break, error, warning */
+  --k-detour:           #9b8cf0;  /* violet — detour, topology */
+  --k-check:            #2dd4bf;  /* teal — check, verification, sphere */
+
+  /* Active card accent (defaults to cyan; overridden per study below) */
+  --k-accent:           var(--k-repair);
+  --k-slider-accent:    var(--k-repair);
+
+  /* Typography */
+  --k-font-display:     'iA Writer Duo', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --k-font-body:        'iA Writer Quattro', 'Inter', system-ui, -apple-system, sans-serif;
+  --k-font-mono:        'iA Writer Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --k-font-math:        'Cambria Math', 'STIX Two Math', 'Latin Modern Math', Georgia, serif;
+  /* Legacy aliases consumed by self-similarity.html */
+  --k-font-machine:     var(--k-font-mono);
+  --k-ink-emphasis:     var(--k-ink);
+  --k-ink-faint:        var(--k-ink-dim);
+
+  /* Geometry — sharp D2 reticle idiom */
+  --k-radius:           0px;
+  --k-radius-ctl:       1px;
+}
+
+/* Per-study accents synced verbatim with index.html LINEAGE (01..09) */
+html[data-study="01"] { --k-accent: #ff8a80; } /* The Lineage */
+html[data-study="02"] { --k-accent: #00b8d4; } /* The Limit */
+html[data-study="03"] { --k-accent: #6c5ce7; } /* Chaos Theory */
+html[data-study="04"] { --k-accent: #ff6b9d; } /* Shared Observation */
+html[data-study="05"] { --k-accent: #ffa94d; } /* Synchronization */
+html[data-study="06"] { --k-accent: #2dd4bf; } /* Position · Navigation · Timing */
+html[data-study="07"] { --k-accent: #9b8cf0; } /* The Torus */
+html[data-study="08"] { --k-accent: #ffca28; } /* One Josephson Junction */
+html[data-study="09"] { --k-accent: #3a9fd1; } /* The Riemann Hypothesis */
+
+/* ── 3. Base Observatory Surface & Focus Grammar ────────────────────────── */
+html[data-page] body {
+  background: var(--k-ground);
+  color: var(--k-ink);
+  font-family: var(--k-font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-page] :focus-visible {
+  outline: 2px solid var(--k-repair);
+  outline-offset: 2px;
+}
+
+/* ── 4. Quiet Top-Left Return-to-Torus Breadcrumb (.k-home) ─────────────── */
+.k-home {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top, 12px));
+  left: max(14px, env(safe-area-inset-left, 14px));
+  z-index: 9;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 9px;
+  background: rgba(10, 10, 15, 0.80);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid var(--k-hairline);
+  border-radius: var(--k-radius);
+  color: var(--k-ink-muted-raised);
+  text-decoration: none;
+  font-family: var(--k-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.10em;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+/* Diagonal micro corner-bracket ticks (D2 reticle family) */
+.k-home i.bk {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-color: var(--k-accent);
+  border-style: solid;
+  opacity: 0.72;
+  pointer-events: none;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+.k-home i.bk.tl { top: -1px; left: -1px; border-width: 1.5px 0 0 1.5px; }
+.k-home i.bk.br { bottom: -1px; right: -1px; border-width: 0 1.5px 1.5px 0; }
+
+.k-home-arr {
+  color: var(--k-accent);
+  font-size: 11px;
+  line-height: 1;
+}
+.k-home-brand { color: var(--k-ink-muted-raised); }
+.k-home-sep   { color: var(--k-ink-dim); }
+.k-home-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--k-accent);
+  flex-shrink: 0;
+}
+.k-home-num { color: var(--k-ink); }
+
+.k-home:hover,
+.k-home:focus-visible {
+  background: rgba(15, 15, 26, 0.94);
+  border-color: color-mix(in srgb, var(--k-accent) 55%, var(--k-hairline-2));
+  color: var(--k-ink);
+}
+.k-home:hover .k-home-brand,
+.k-home:focus-visible .k-home-brand { color: var(--k-ink); }
+.k-home:hover i.bk.tl,
+.k-home:focus-visible i.bk.tl { transform: translate(-1px, -1px); opacity: 1; }
+.k-home:hover i.bk.br,
+.k-home:focus-visible i.bk.br { transform: translate(1px, 1px); opacity: 1; }
+
+/* Inline flow variant for scrolling prose cards (riemann-hypothesis.html) */
+.k-home.k-home--inline {
+  position: relative;
+  top: auto;
+  left: auto;
+  z-index: 2;
+  margin-bottom: 14px;
+}
+
+/* Mobile compact badge: collapses to [← · 05] with invisible >=44px touch pad */
+@media (max-width: 600px) {
+  .k-home:not(.k-home--inline) {
+    top: max(10px, env(safe-area-inset-top, 10px));
+    left: max(10px, env(safe-area-inset-left, 10px));
+    height: 32px;
+    padding: 0 8px;
+    gap: 5px;
+  }
+  .k-home:not(.k-home--inline) .k-home-brand,
+  .k-home:not(.k-home--inline) .k-home-sep {
+    display: none;
+  }
+  .k-home::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* Per-card top-left collision clearances (measured against fdb100c DOM) */
+html[data-page="lineage"] #rung { top: 50px; }
+html[data-page="pnt"] #phaseClock { top: 50px; }
+html[data-page="pnt"] #telem { top: 198px; }
+html[data-page="torus"] #diag { top: 50px; }
+html[data-page="torus"] #caption { width: min(620px, calc(100vw - 360px)); }
+@media (max-width: 900px) {
+  html[data-page="torus"] #caption { top: 50px; width: min(660px, calc(100vw - 32px)); }
+}
+@media (max-width: 600px) {
+  html[data-page="lineage"] #rung { top: 52px; }
+  html[data-page="lineage"] #caption { top: 72px; }
+  html[data-page="pnt"] #phaseClock { top: 52px; }
+  html[data-page="pnt"] #telem { top: 182px; }
+  html[data-page="torus"] #diag { top: 52px; }
+  /* Synchronization mobile: clear 14px rotated diamond thumb above Kc label */
+  html[data-page="synchronization"] #kcMarker { height: 22px; margin-top: -11px; }
+  html[data-page="synchronization"] #kcMarker::after { top: calc(100% + 4px); }
+  /* Josephson mobile: fixed top row reads [← · 08] · [Zero-voltage…] · [PHYSICS] */
+  html[data-page="josephson-junction"] #regime {
+    left: 70px;
+    right: auto;
+    max-width: calc(100vw - 182px);
+    overflow: hidden;
+  }
+  html[data-page="josephson-junction"] .rpill.on {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* ── 5. Custom Hairline Range Sliders (WebKit + Gecko, >=44px Mobile) ───── */
+html[data-page] input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  height: 22px;
+  margin: 0;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+html[data-page] input[type="range"]:focus-visible {
+  outline: none;
+}
+
+/* WebKit track */
+html[data-page] input[type="range"]::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--k-hairline-2);
+  border-radius: 0;
+  transition: background 0.15s ease;
+}
+html[data-page] input[type="range"]:hover::-webkit-slider-runnable-track {
+  background: #3d3d5c;
+}
+
+/* WebKit Observatory diamond vernier thumb */
+html[data-page] input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  margin-top: -4px;
+  background: var(--k-panel);
+  border: 1.5px solid var(--k-slider-accent);
+  border-radius: 0;
+  transform: rotate(45deg);
+  transition: background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
+}
+html[data-page] input[type="range"]:hover::-webkit-slider-thumb {
+  background: var(--k-slider-accent);
+  transform: rotate(45deg) scale(1.1);
+}
+html[data-page] input[type="range"]:active::-webkit-slider-thumb {
+  background: var(--k-ink);
+  border-color: var(--k-slider-accent);
+  transform: rotate(45deg) scale(1.15);
+}
+html[data-page] input[type="range"]:focus-visible::-webkit-slider-thumb {
+  background: var(--k-slider-accent);
+  box-shadow: 0 0 0 3px rgba(79, 195, 247, 0.35);
+}
+
+/* Gecko track + progress fill */
+html[data-page] input[type="range"]::-moz-range-track {
+  height: 2px;
+  background: var(--k-hairline-2);
+  border: none;
+  border-radius: 0;
+}
+html[data-page] input[type="range"]::-moz-range-progress {
+  height: 2px;
+  background: color-mix(in srgb, var(--k-slider-accent) 65%, transparent);
+  border-radius: 0;
+}
+html[data-page] input[type="range"]::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  background: var(--k-panel);
+  border: 1.5px solid var(--k-slider-accent);
+  border-radius: 0;
+  transform: rotate(45deg);
+  box-sizing: border-box;
+  transition: background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
+}
+html[data-page] input[type="range"]:hover::-moz-range-thumb {
+  background: var(--k-slider-accent);
+  transform: rotate(45deg) scale(1.1);
+}
+html[data-page] input[type="range"]:focus-visible::-moz-range-thumb {
+  background: var(--k-slider-accent);
+  box-shadow: 0 0 0 3px rgba(79, 195, 247, 0.35);
+}
+
+/* Mobile / coarse pointer: >=44px touch target height */
+@media (max-width: 600px), (pointer: coarse) {
+  html[data-page] input[type="range"] {
+    height: 44px;
+    min-height: 44px;
+  }
+  html[data-page] input[type="range"]::-webkit-slider-thumb {
+    width: 14px;
+    height: 14px;
+    margin-top: -6px;
+  }
+  html[data-page] input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* ── 6. Unified Controls Bar, Sharp Buttons & Segmented Toggles ─────────── */
+html[data-page] #controls {
+  background: var(--k-panel);
+  border-top: 1px solid var(--k-hairline);
+  font-family: var(--k-font-mono);
+}
+
+html[data-page] .sg label {
+  font-family: var(--k-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--k-ink-muted);
+}
+
+html[data-page] .sv {
+  font-family: var(--k-font-mono);
+  font-size: 11px;
+  width: 40px;
+  min-width: 40px;
+  box-sizing: border-box;
+  padding: 1px 4px;
+  color: var(--k-ink-body);
+  border-radius: var(--k-radius);
+  border: 1px solid transparent;
+  background: transparent;
+}
+html[data-page] .sv:hover {
+  border-color: var(--k-hairline-2);
+  color: var(--k-ink);
+}
+html[data-page] .sv:focus {
+  border-color: var(--k-repair);
+  color: var(--k-repair);
+  background: rgba(79, 195, 247, 0.06);
+}
+
+html[data-page] .sep {
+  background: var(--k-hairline);
+}
+
+html[data-page] .ctl-hint {
+  font-family: var(--k-font-mono);
+  font-size: 10px;
+  color: var(--k-ink-muted);
+  letter-spacing: 0.04em;
+}
+html[data-page] .ctl-hint b { color: var(--k-ink-body); font-weight: 400; }
+html[data-page] .ctl-hint kbd {
+  font-family: var(--k-font-mono);
+  font-size: 9.5px;
+  color: var(--k-ink-body);
+  border: 1px solid var(--k-hairline-2);
+  border-radius: var(--k-radius);
+  padding: 1px 4px;
+  background: var(--k-panel-2);
+}
+
+/* Sharp D2 Observatory action buttons (0–1px radius) */
+.k-btn,
+html[data-page] button.action,
+html[data-page] button.nb,
+html[data-page] button.ftab,
+html[data-page] button.rbut,
+html[data-page="chaos-theory"] #controls button {
+  background: var(--k-panel-2);
+  color: var(--k-ink-muted-raised);
+  border: 1px solid var(--k-hairline-2);
+  border-radius: var(--k-radius-ctl);
+  padding: 6px 12px;
+  font-family: var(--k-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.k-btn:hover:not(:disabled),
+html[data-page] button.action:hover:not(:disabled),
+html[data-page] button.nb:hover:not(:disabled),
+html[data-page] button.ftab:hover:not(:disabled),
+html[data-page] button.rbut:hover:not(:disabled),
+html[data-page="chaos-theory"] #controls button:hover:not(:disabled) {
+  background: var(--k-panel-3);
+  color: var(--k-ink);
+  border-color: rgba(79, 195, 247, 0.50);
+}
+
+.k-btn.on,
+.k-btn[aria-pressed="true"],
+html[data-page] button.action.on,
+html[data-page] button.ftab.on,
+html[data-page] button.rbut.on,
+html[data-page="chaos-theory"] #controls button.on {
+  background: rgba(79, 195, 247, 0.12);
+  color: var(--k-repair);
+  border-color: rgba(79, 195, 247, 0.65);
+}
+
+.k-btn.warm,
+html[data-page] button.action.warm {
+  background: rgba(255, 202, 40, 0.11);
+  color: var(--k-cost);
+  border-color: rgba(255, 202, 40, 0.55);
+}
+.k-btn.warm:hover,
+html[data-page] button.action.warm:hover {
+  background: rgba(255, 202, 40, 0.18);
+  color: var(--k-cost);
+  border-color: var(--k-cost);
+}
+
+/* Segmented observatory switches — replaces generic 999px pills */
+html[data-page] #modeToggle,
+html[data-page] #regime,
+html[data-page="torus"] .pills {
+  background: rgba(10, 10, 15, 0.84);
+  border: 1px solid var(--k-hairline);
+  border-radius: var(--k-radius);
+  padding: 3px;
+  gap: 3px;
+}
+
+html[data-page] .modepill,
+html[data-page] .lpill,
+html[data-page="torus"] .pills button {
+  background: var(--k-panel-2);
+  color: var(--k-ink-muted-raised);
+  border: 1px solid var(--k-hairline-2);
+  border-radius: var(--k-radius-ctl);
+  padding: 5px 12px;
+  font-family: var(--k-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+html[data-page] #modeToggle .modepill,
+html[data-page="torus"] .pills button {
+  background: transparent;
+  border-color: transparent;
+}
+
+html[data-page] .modepill:hover,
+html[data-page] #modeToggle .modepill:hover,
+html[data-page] .lpill:hover,
+html[data-page="torus"] .pills button:hover {
+  background: var(--k-panel-3);
+  color: var(--k-ink);
+  border-color: rgba(79, 195, 247, 0.45);
+}
+
+html[data-page] .modepill.active,
+html[data-page] #modeToggle .modepill.active,
+html[data-page] .lpill.active,
+html[data-page="torus"] .pills button.on {
+  background: var(--k-repair);
+  color: var(--k-ground);
+  border-color: var(--k-repair);
+  font-weight: 700;
+}
+
+/* Josephson regime status pills (non-interactive readout, sharp 0px) */
+html[data-page="josephson-junction"] .rpill {
+  border-radius: var(--k-radius);
+  font-family: var(--k-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--k-ink-dim);
+  padding: 5px 12px;
+}
+html[data-page="josephson-junction"] .rpill.on.zero   { background: rgba(79, 195, 247, 0.14); color: var(--k-repair); border-color: rgba(79, 195, 247, 0.55); }
+html[data-page="josephson-junction"] .rpill.on.volt   { background: rgba(255, 202, 40, 0.14); color: var(--k-cost);   border-color: rgba(255, 202, 40, 0.55); }
+html[data-page="josephson-junction"] .rpill.on.normal { background: rgba(255, 179, 122, 0.15); color: #ffb37a;        border-color: rgba(255, 179, 122, 0.55); }
+
+/* PNT listen header, selection bar & telemetry */
+html[data-page="pnt"] #listen .listen-hdr {
+  font-family: var(--k-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.20em;
+  color: var(--k-repair);
+}
+html[data-page="pnt"] #selbar {
+  background: var(--k-panel);
+  border-top: 1px solid var(--k-hairline);
+  font-family: var(--k-font-mono);
+}
+html[data-page="pnt"] #selbar .sel-slider .row .v { font-family: var(--k-font-mono); }
+html[data-page="pnt"] #telem {
+  font-family: var(--k-font-mono);
+  background: rgba(12, 12, 22, 0.88);
+  border: 1px solid var(--k-hairline);
+  border-radius: var(--k-radius);
+}
+
+/* Synchronization Kc marker */
+html[data-page="synchronization"] #kcMarker::after {
+  font-family: var(--k-font-mono);
+}
+
+/* Order-parameter bar (synchronization, pnt, self-similarity) */
+html[data-page] #rBar .lbl {
+  font-family: var(--k-font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  color: var(--k-ink-muted);
+}
+html[data-page] #rBar .track,
+html[data-page] #rBar .fill {
+  border-radius: 0;
+}
+
+/* Touch hints & nudges — sharp observatory toasts */
+html[data-page] #touchHint,
+html[data-page="torus"] #nudge {
+  background: rgba(12, 12, 22, 0.94);
+  border: 1px solid var(--k-hairline-2);
+  border-radius: var(--k-radius);
+  font-family: var(--k-font-body);
+  color: var(--k-ink-body);
+}
+
+@media (max-width: 600px) {
+  html[data-page] .sep {
+    display: none;
+  }
+  html[data-page] #controls .btns {
+    flex-wrap: wrap;
+  }
+  .k-btn,
+  html[data-page] button.action,
+  html[data-page] button.nb,
+  html[data-page] button.ftab,
+  html[data-page] button.rbut,
+  html[data-page="chaos-theory"] #controls button,
+  html[data-page] .modepill,
+  html[data-page] .lpill,
+  html[data-page="torus"] .pills button {
+    min-height: 44px;
+    padding: 10px 14px;
+  }
+}
+
+/* ── 7. Unified Right Drawer (#drawer) & Tab (#drawerTab) ───────────────── */
+html[data-page] #drawerTab,
+html[data-page] .tab {
+  background: var(--k-panel);
+  color: var(--k-ink-muted-raised);
+  border: 1px solid var(--k-hairline-2);
+  border-right: none;
+  border-radius: var(--k-radius);
+  box-shadow: inset 2px 0 0 rgba(79, 195, 247, 0.42);
+  font-family: var(--k-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  transition: opacity 0.25s ease, color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+html[data-page] #drawerTab:hover,
+html[data-page] .tab:hover {
+  color: var(--k-repair);
+  background: var(--k-panel-2);
+  box-shadow: inset 2px 0 0 var(--k-repair);
+}
+
+html[data-page] #drawer,
+html[data-page] .drawer {
+  background: var(--k-drawer);
+  border-left: 1px solid var(--k-hairline);
+  color: var(--k-ink-body);
+  font-family: var(--k-font-body);
+}
+
+html[data-page] #drawerHeader,
+html[data-page] .dh {
+  border-bottom: 1px solid var(--k-hairline);
+}
+html[data-page] #drawerHeader h2,
+html[data-page] .dh h2 {
+  font-family: var(--k-font-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.20em;
+  color: var(--k-repair);
+  text-transform: uppercase;
+}
+html[data-page] #drawerClose,
+html[data-page] .dclose {
+  color: var(--k-ink-muted-raised);
+  font-family: var(--k-font-mono);
+}
+html[data-page] #drawerClose:hover,
+html[data-page] .dclose:hover {
+  color: var(--k-repair);
+}
+
+html[data-page] #drawerBody section h3,
+html[data-page] .db section h3 {
+  font-family: var(--k-font-mono);
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  color: var(--k-ink-muted);
+  text-transform: uppercase;
+}
+
+/* Mathematical formulas remain strictly math serif */
+html[data-page] .eq {
+  font-family: var(--k-font-math);
+  color: var(--k-ink);
+  border-radius: var(--k-radius);
+}
+
+/* Readable WCAG AA notes (6.45:1 on #0c0c16 drawer; replaces old failing #6a6a7a) */
+html[data-page] .note {
+  color: var(--k-ink-muted-raised);
+  font-family: var(--k-font-body);
+}
+html[data-page] .note b { color: var(--k-ink); font-weight: 700; }
+
+/* Live state telemetry block — tabular mono */
+html[data-page] .live-block {
+  font-family: var(--k-font-mono);
+  font-size: 11.5px;
+  background: var(--k-panel);
+  border: 1px solid var(--k-hairline);
+  border-radius: var(--k-radius);
+  color: var(--k-ink-body);
+}
+html[data-page] .live-block .dim { color: var(--k-ink-muted); }
+html[data-page] .live-block .val { color: var(--k-cost); }
+html[data-page] .live-block .kc  { color: var(--k-repair); }
+
+/* Corner-accented callout boxes inside drawers */
+html[data-page] .concept,
+html[data-page] .euler,
+html[data-page] .pnt {
+  position: relative;
+  border-radius: var(--k-radius);
+  font-family: var(--k-font-body);
+}
+html[data-page] .concept {
+  background: rgba(79, 195, 247, 0.05);
+  border: 1px solid rgba(79, 195, 247, 0.22);
+  border-left: 2px solid var(--k-repair);
+  color: var(--k-ink-body);
+}
+html[data-page] .concept::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 6px;
+  height: 6px;
+  border-top: 1.5px solid var(--k-repair);
+  border-right: 1.5px solid var(--k-repair);
+  pointer-events: none;
+}
+html[data-page] .euler {
+  background: rgba(255, 202, 40, 0.05);
+  border: 1px solid rgba(255, 202, 40, 0.24);
+  border-left: 2px solid var(--k-cost);
+  color: var(--k-ink-body);
+}
+html[data-page] .euler::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 6px;
+  height: 6px;
+  border-top: 1.5px solid var(--k-cost);
+  border-right: 1.5px solid var(--k-cost);
+  pointer-events: none;
+}
+html[data-page] .pnt {
+  background: var(--k-panel);
+  border: 1px solid var(--k-hairline);
+  border-left: 2px solid var(--k-ink-muted);
+  color: var(--k-ink-muted-raised);
+}
+
+html[data-page] .tip {
+  background: var(--k-panel-2);
+  border: 1px solid var(--k-hairline-2);
+  border-radius: var(--k-radius);
+  color: var(--k-ink-body);
+  font-family: var(--k-font-body);
+}
+
+html[data-page] .about-link {
+  font-family: var(--k-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.10em;
+  color: var(--k-ink-muted);
+  border-top: 1px solid var(--k-hairline);
+}
+html[data-page] .about-link:hover { color: var(--k-repair); }
+
+/* ── 8. Harmonized Non-Canvas & Outlier Pages ───────────────────────────── */
+
+/* 8a. about.html */
+html[data-page="about"] {
+  --bg: var(--k-ground);
+  --bg-card: var(--k-panel);
+  --bg-card-hover: var(--k-panel-2);
+  --text: var(--k-ink);
+  --text-muted: var(--k-ink-muted);
+  --text-link: var(--k-repair);
+  --border: var(--k-hairline);
+  --accent-coffee: #ffa94d;
+}
+html[data-page="about"] body { font-family: var(--k-font-body); }
+html[data-page="about"] h1 {
+  font-family: var(--k-font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--k-ink);
+}
+html[data-page="about"] .breadcrumb {
+  font-family: var(--k-font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.10em;
+  color: var(--k-ink-muted);
+}
+html[data-page="about"] .breadcrumb a { color: var(--k-ink-muted-raised); }
+html[data-page="about"] .breadcrumb a:hover { color: var(--k-ink); border-color: var(--k-repair); }
+html[data-page="about"] section h2 {
+  font-family: var(--k-font-mono);
+  font-size: 0.68rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  color: var(--k-ink-muted);
+}
+html[data-page="about"] p { color: var(--k-ink-body); }
+html[data-page="about"] a.link {
+  color: var(--k-repair);
+  border-bottom-color: rgba(79, 195, 247, 0.35);
+}
+html[data-page="about"] .link-row {
+  border-bottom-color: var(--k-hairline);
+}
+html[data-page="about"] .link-row .label {
+  font-family: var(--k-font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--k-ink-muted);
+}
+html[data-page="about"] .link-row a {
+  font-family: var(--k-font-mono);
+  font-size: 0.82rem;
+  color: var(--k-ink);
+}
+html[data-page="about"] .link-row a:hover {
+  color: var(--k-repair);
+  border-color: rgba(79, 195, 247, 0.55);
+}
+/* Sharp 0px corner-bracketed Buy Me a Coffee link */
+html[data-page="about"] .coffee {
+  position: relative;
+  border-radius: var(--k-radius);
+  background: var(--k-panel);
+  border: 1px solid color-mix(in srgb, #ffa94d 40%, var(--k-hairline));
+  font-family: var(--k-font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.72rem 1.25rem;
+  color: var(--k-ink);
+}
+html[data-page="about"] .coffee::before,
+html[data-page="about"] .coffee::after {
+  content: '';
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-color: #ffa94d;
+  border-style: solid;
+  pointer-events: none;
+  transition: transform 0.18s ease;
+}
+html[data-page="about"] .coffee::before {
+  top: -1px; left: -1px;
+  border-width: 1.5px 0 0 1.5px;
+}
+html[data-page="about"] .coffee::after {
+  bottom: -1px; right: -1px;
+  border-width: 0 1.5px 1.5px 0;
+}
+html[data-page="about"] .coffee:hover,
+html[data-page="about"] .coffee:focus-visible {
+  background: var(--k-panel-2);
+  border-color: #ffa94d;
+  transform: none;
+}
+html[data-page="about"] .coffee:hover::before { transform: translate(-2px, -2px); }
+html[data-page="about"] .coffee:hover::after  { transform: translate(2px, 2px); }
+html[data-page="about"] footer {
+  font-family: var(--k-font-mono);
+  font-size: 0.70rem;
+  letter-spacing: 0.08em;
+  color: var(--k-ink-muted);
+  border-top: 1px solid var(--k-hairline);
+  padding-top: 1.25rem;
+}
+
+/* 8b. kuramoto.html */
+html[data-page="kuramoto"] {
+  --bg: var(--k-ground);
+  --bg-card: var(--k-panel);
+  --bg-card-hover: var(--k-panel-2);
+  --text: var(--k-ink);
+  --text-muted: var(--k-ink-muted);
+  --text-link: var(--k-repair);
+  --border: var(--k-hairline);
+}
+html[data-page="kuramoto"] body { font-family: var(--k-font-body); }
+html[data-page="kuramoto"] .bio .breadcrumb {
+  font-family: var(--k-font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.10em;
+}
+html[data-page="kuramoto"] .bio h1 {
+  font-family: var(--k-font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+html[data-page="kuramoto"] .bio p { color: var(--k-ink-body); }
+html[data-page="kuramoto"] .bio .closing { border-top-color: var(--k-hairline); color: var(--k-ink); }
+html[data-page="kuramoto"] .see-model {
+  font-family: var(--k-font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--k-ink-muted-raised);
+}
+html[data-page="kuramoto"] .see-model:hover { color: var(--k-repair); }
+html[data-page="kuramoto"] .rerun-pill {
+  border-radius: var(--k-radius);
+  background: var(--k-panel);
+  border: 1px solid var(--k-hairline-2);
+  color: var(--k-ink-muted-raised);
+  font-family: var(--k-font-mono);
+  font-size: 0.70rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.48rem 1rem;
+}
+html[data-page="kuramoto"] .rerun-pill:hover {
+  background: var(--k-panel-2);
+  color: var(--k-ink);
+  border-color: rgba(79, 195, 247, 0.55);
+  transform: none;
+}
+html[data-page="kuramoto"] footer {
+  font-family: var(--k-font-mono);
+  font-size: 0.70rem;
+  letter-spacing: 0.08em;
+}
+
+/* 8c. the-limit.html (migrates off GitHub-dark #0d1117/#161b22 onto D2) */
+html[data-page="the-limit"] body {
+  background: var(--k-ground);
+}
+html[data-page="the-limit"] #controls {
+  background: var(--k-panel);
+  border-top-color: var(--k-hairline);
+}
+
+/* 8d. lineage.html (self-hosted D2 typography, zero Google Fonts, semantic palette intact) */
+html[data-page="lineage"] body {
+  background: var(--k-ground);
+  color: var(--k-ink-body);
+  font-family: var(--k-font-body);
+}
+html[data-page="lineage"] #rung {
+  font-family: var(--k-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  color: var(--k-ink-muted);
+}
+html[data-page="lineage"] #rung span { color: var(--k-ink-muted-raised); }
+html[data-page="lineage"] #rung .tag { color: var(--k-ink-muted); }
+html[data-page="lineage"] #kind { font-family: var(--k-font-mono); }
+html[data-page="lineage"] #gloss { font-family: var(--k-font-body); color: var(--k-ink-muted); }
+html[data-page="lineage"] #body { font-family: var(--k-font-body); color: var(--k-ink-body); font-weight: 400; }
+html[data-page="lineage"] #body b,
+html[data-page="lineage"] #body strong { font-weight: 700; color: var(--k-ink); }
+html[data-page="lineage"] #cite { font-family: var(--k-font-body); color: var(--k-ink-muted); }
+html[data-page="lineage"] #tryBtn {
+  background: var(--k-panel-2);
+  color: var(--k-ink);
+  border: 1px solid var(--k-hairline-2);
+  border-radius: var(--k-radius);
+  font-family: var(--k-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+html[data-page="lineage"] #tryBtn:hover {
+  background: var(--k-panel-3);
+  color: var(--k-repair);
+  border-color: rgba(79, 195, 247, 0.55);
+}
+html[data-page="lineage"] #tryOut { font-family: var(--k-font-body); }
+html[data-page="lineage"] #hint { font-family: var(--k-font-mono); color: var(--k-ink-muted); }
+html[data-page="lineage"] #hunt {
+  background: rgba(12, 12, 22, 0.94);
+  border: 1px solid var(--k-hairline-2);
+  border-radius: var(--k-radius);
+}
+html[data-page="lineage"] .hcol .hl,
+html[data-page="lineage"] .bt i,
+html[data-page="lineage"] #title .enter { font-family: var(--k-font-mono); }
+html[data-page="lineage"] .hcol .hv,
+html[data-page="lineage"] #proof,
+html[data-page="lineage"] #huntLog,
+html[data-page="lineage"] #ledger,
+html[data-page="lineage"] #closing p code,
+html[data-page="lineage"] #closing .footnote,
+html[data-page="lineage"] #matrix i { font-family: var(--k-font-mono); }
+html[data-page="lineage"] #verdict,
+html[data-page="lineage"] #nudge,
+html[data-page="lineage"] #nudge button { font-family: var(--k-font-body); }
+html[data-page="lineage"] #title { background: var(--k-ground); }
+html[data-page="lineage"] #title h1 {
+  font-family: var(--k-font-display);
+  font-weight: 400;
+  color: var(--k-ink);
+}
+html[data-page="lineage"] #closing { background: var(--k-ground); }
+html[data-page="lineage"] #closing .clabel { font-family: var(--k-font-mono); }
+html[data-page="lineage"] #closing h2 {
+  font-family: var(--k-font-display);
+  font-weight: 400;
+  color: var(--k-ink);
+}
+html[data-page="lineage"] #closing p { font-family: var(--k-font-body); font-weight: 400; }
+html[data-page="lineage"] #closing a.go {
+  border-radius: var(--k-radius);
+  background: var(--k-panel);
+  border: 1px solid rgba(79, 195, 247, 0.50);
+  font-family: var(--k-font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+}
+html[data-page="lineage"] #closing button.again { font-family: var(--k-font-mono); }
+html[data-page="lineage"] #drawerBody p { font-family: var(--k-font-body); font-weight: 400; }
+html[data-page="lineage"] #drawerBody .warn { font-family: var(--k-font-body); border-radius: var(--k-radius); }
+
+/* 8e. josephson-junction.html (sets :root vars so JS TOK reads D2 ground directly) */
+html[data-page="josephson-junction"] {
+  --bg: var(--k-ground);
+  --line: var(--k-hairline);
+  --raised: var(--k-panel-2);
+  --edge: var(--k-hairline-2);
+  --text: var(--k-ink-body);
+}
+html[data-page="josephson-junction"] #sI { --k-slider-accent: var(--amber); }
+html[data-page="josephson-junction"] #sT { --k-slider-accent: var(--hot); }
+html[data-page="josephson-junction"] .sv { width: 46px; min-width: 46px; }
+@media (max-width: 600px) {
+  html[data-page="josephson-junction"] #drawerTab {
+    border-right: 1px solid var(--k-hairline-2);
+    border-radius: var(--k-radius);
+    box-shadow: inset 0 -2px 0 rgba(79, 195, 247, 0.45);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    padding: 9px 8px;
+  }
+}
+
+/* 8f. riemann-hypothesis.html (harmonizes frame & controls; preserves 16-screen figure palette) */
+html[data-page="riemann-hypothesis"] {
+  --bg: var(--k-ground);
+  --line: var(--k-hairline);
+  --raised: var(--k-panel-2);
+  --edge: var(--k-hairline-2);
+  --bar: var(--k-panel);
+  --rule: var(--k-hairline);
+  --text: var(--k-ink-body);
+  --bright: var(--k-ink);
+  --k-slider-accent: var(--blue);
+}
+html[data-page="riemann-hypothesis"] body { font-family: var(--k-font-body); }
+html[data-page="riemann-hypothesis"] #card h1 {
+  font-family: var(--k-font-display);
+  font-weight: 400;
+}
+html[data-page="riemann-hypothesis"] #card .top,
+html[data-page="riemann-hypothesis"] #card .one span,
+html[data-page="riemann-hypothesis"] #card .cards .t,
+html[data-page="riemann-hypothesis"] #card .pair .cap,
+html[data-page="riemann-hypothesis"] #drawerBody .kicker,
+html[data-page="riemann-hypothesis"] #drawerBody .step .n,
+html[data-page="riemann-hypothesis"] #drawerBody .pipe .tag {
+  font-family: var(--k-font-mono);
+}
+html[data-page="riemann-hypothesis"] #card .fig,
+html[data-page="riemann-hypothesis"] #card .read,
+html[data-page="riemann-hypothesis"] #card .cards div,
+html[data-page="riemann-hypothesis"] #card .ctl button,
+html[data-page="riemann-hypothesis"] #controls button,
+html[data-page="riemann-hypothesis"] #drawerBody .fig,
+html[data-page="riemann-hypothesis"] #drawerBody .read,
+html[data-page="riemann-hypothesis"] #drawerBody .step,
+html[data-page="riemann-hypothesis"] #drawerBody .pipe div,
+html[data-page="riemann-hypothesis"] #drawerBody .status,
+html[data-page="riemann-hypothesis"] #drawerBody pre {
+  border-radius: var(--k-radius);
+}
+html[data-page="riemann-hypothesis"] #controls button,
+html[data-page="riemann-hypothesis"] #card .ctl button {
+  font-family: var(--k-font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+html[data-page="riemann-hypothesis"] #drawerBody code,
+html[data-page="riemann-hypothesis"] #drawerBody pre {
+  font-family: var(--k-font-mono);
+}
+html[data-page="riemann-hypothesis"] #card .dots button::before {
+  border-radius: 0;
+}
+
+/* ── 9. Reduced Motion ──────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .k-home,
+  .k-home i.bk,
+  html[data-page] input[type="range"]::-webkit-slider-thumb,
+  html[data-page] input[type="range"]::-moz-range-thumb,
+  html[data-page="about"] .coffee::before,
+  html[data-page="about"] .coffee::after {
+    transition: none !important;
+  }
+}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="chaos-theory" data-study="03">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -88,8 +88,10 @@ button.on { background: #0c1e30; color: #4fc3f7; border-color: #1e4a6a; }
   input[type=range] { width: 104px; }
 }
 </style>
+<link rel="stylesheet" href="/kuramoto.css">
 </head>
 <body>
+<a class="k-home" href="/" aria-label="Return to kuramoto.dev"><i class="bk tl" aria-hidden="true"></i><i class="bk br" aria-hidden="true"></i><span class="k-home-arr" aria-hidden="true">←</span><span class="k-home-brand">kuramoto.dev</span><span class="k-home-sep" aria-hidden="true">/</span><span class="k-home-dot" aria-hidden="true"></span><span class="k-home-num">03</span></a>
 <div id="canvas-area">
   <canvas id="scvs"></canvas>
   <canvas id="gcvs"></canvas>
@@ -129,7 +131,7 @@ const COLORS = [
 ];
 const TRACE_MAX = 700;
 const HIST_MAX  = 500;
-const BG = '#0e0e12';
+const BG = '#0a0a0f';
 const HIT_PX = 20;
 
 let P = { L1:.5, L2:1, m1:1, m2:.5, g:9.81 };
@@ -270,7 +272,7 @@ function drawSim() {
 
 function drawGraph() {
   const ctx=gCtx, w=gcvs.width, h=gcvs.height;
-  ctx.fillStyle='#090910'; ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#08080f'; ctx.fillRect(0,0,w,h);
 
   const mid=Math.floor(h/2);
   drawChart(ctx, 8,      mid-16, w, 't1', 'θ₁');
